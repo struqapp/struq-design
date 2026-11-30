@@ -45,6 +45,19 @@ agent and model, what came out, and where it went wrong. That is what moves the 
 Blocks and canon come from Struq's own catalogue, which lives in a separate repository. A fix to a block file here is
 welcome, and it gets ported upstream by hand so the next refresh does not undo it.
 
+## Pair images
+
+A with-and-without pair (the README's `assets/readme/proof/` images, the clip bank) is exported only with
+`scripts/pair-composite.mjs`. It reads both runs' `result.json`, builds the image with ffmpeg and appends the pair's
+provenance line to `assets/readme/proof/PAIRS.md`: run, skill version and trial flag, the stills, the crop box, the
+export size, the gutter and the labels. It refuses when a run has no `result.json`. For a composite another tool
+already wrote, add `--record-only`. The flags are at the top of the script.
+
+```bash
+npm run pair -- --with <run folder> --plain <run folder> --out assets/readme/proof/bakery.webp \
+  --crop 0,0,1440,900 --width 1624 --height 1024 --gutter 24
+```
+
 ## The house rules
 
 The skill holds every site it builds to these, so changes to it hold to them too:
