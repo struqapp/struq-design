@@ -90,7 +90,7 @@ Your agent directs the site before it writes any markup: the idea, the type pair
 
 ### The same brief, with and without the skill
 
-Each pair is one line typed into Claude Haiku, the smallest model, built once with the Struq skill (left) and once without it (right). Both got the same answer at the one stop: yes, and a phone number or an email. The plain builds are shown as they came out. Look at what the skill adds from the same line: an idea of its own, a type pairing, a palette and motion with intent.
+Each pair is one line typed into Claude Haiku, the smallest model, built once with the Struq skill (left) and once without it (right). The plain builds are shown as they came out. Look at what the skill adds from the same line: an idea of its own, a type pairing, a palette and motion with intent.
 
 <p align="center"><sub><b>"A site for Noir Atelier, an independent fashion label launching its first collection."</b> The pair at the top: with the skill it sets Bodoni Moda against ink green and lets a hanging coat carry the page.</sub></p>
 
