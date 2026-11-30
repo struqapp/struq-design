@@ -45,6 +45,20 @@ agent and model, what came out, and where it went wrong. That is what moves the 
 Blocks and canon come from Struq's own catalogue, which lives in a separate repository. A fix to a block file here is
 welcome, and it gets ported upstream by hand so the next refresh does not undo it.
 
+## Releasing
+
+A release is not done until the package a stranger installs has a proof record. After `npm publish`, run the twelve
+standing briefs on that exact version (`npx @struq/skill@latest`, not a local folder) into
+`proof/phase-1/release-<version>/` in Deckdot/struq-showcases, then run the gate:
+
+```bash
+npm run release:proof -- --showcases <path to the struq-showcases checkout>
+```
+
+It reads `npm view @struq/skill version` and exits 1, listing each gap, unless the record holds for every brief a
+with-skill run whose `result.json` says `skillVersion` equal to that version and no `trial`, a plain run
+(`plain-<model>-<n>`), and `CONTACT.png`. Run it as the last step of a release and again before launch day.
+
 ## The house rules
 
 The skill holds every site it builds to these, so changes to it hold to them too:
