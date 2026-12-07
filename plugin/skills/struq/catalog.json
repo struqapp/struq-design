@@ -739,6 +739,18 @@
       ]
     },
     {
+      "slug": "testimonial-wall",
+      "kind": "section",
+      "title": "Testimonial wall",
+      "does": "What clients say as a wall of plain type on the page's ground: quotes of any length in one column on phones, two on tablets and three on desktops, each a figure with its quote, name, role and an optional small portrait, set between hairlines and never as identical cards; masonry by CSS columns so short and long quotes settle to about the same height, one quote can be featured in the display face, and on scroll into view the quotes rise from their bottom edge as they arrive; reduced motion and pages without scripts show the wall at once.",
+      "reference": "No outside site: the same plain-type, hairline-divided, one-entrance-per-item construction as the pricing table, set in CSS columns.",
+      "variants": [],
+      "packages": [
+        "@gsap/react",
+        "gsap"
+      ]
+    },
+    {
       "slug": "film-strip",
       "kind": "section",
       "title": "Film strip",
