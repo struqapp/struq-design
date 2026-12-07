@@ -31,7 +31,7 @@
 npx @struq/skill@latest
 ```
 
-It finds the AI tools on your machine and installs the skill into each one. Then give your agent a brief:
+It finds the AI tools on your machine and installs the skill into each one. When it finds none, it installs into Claude Code (`~/.claude/skills/struq`). Then give your agent a brief:
 
 ```text
 /struq a portfolio for an architecture studio in Rotterdam, dark, calm, lots of photography
@@ -240,7 +240,7 @@ npm install @struq/icons
 | `/struq audit <path-or-url>` | Changes nothing. Returns every tell with its fix and the three changes that pay off most |
 | `/struq direct <brief>` | Directed mode, for one continuous 3D experience across chapters |
 
-In Codex the command is `$struq`. As a Claude Code plugin it is `/struq:struq`. In Cursor and OpenCode, ask for the struq skill by name.
+In Codex the command is `$struq`. Installed with npx, Claude Code uses `/struq`; as a Claude Code plugin it is `/struq:struq`. In Cursor and OpenCode, ask for the struq skill by name.
 
 </details>
 
@@ -251,14 +251,18 @@ In Codex the command is `$struq`. As a Claude Code plugin it is `/struq:struq`. 
 ```bash
 # one tool only, or into the current project instead of your home folder
 npx @struq/skill@latest --claude
+npx @struq/skill@latest --cursor
 npx @struq/skill@latest --project
 
-# update by running it again, or take it out
+# update by running it again, or take it out (with the same flags you installed with)
 npx @struq/skill@latest remove
+npx @struq/skill@latest remove --project
 
 # with the open skills CLI, which knows 70+ agents
 npx skills add struqapp/struq-design -g
 ```
+
+Where the copy lands for Cursor: `npx @struq/skill@latest` puts it in `~/.cursor/skills/struq`, and `--project --cursor` in `./.agents/skills/struq`. The skills CLI puts it in `~/.agents/skills/struq`.
 
 As a Claude Code plugin (the command is then `/struq:struq`):
 
