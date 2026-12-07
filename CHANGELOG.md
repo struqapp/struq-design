@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `pricing-table` (sections): plans side by side as plain columns, a highlighted plan on a surface step with the one
+  filled button, feature rows, one action per plan. Every word and price comes from the props. Phones stack the plans
+  with 44px actions; reduced motion and no scripts show them at rest. Added by hand to the catalogue: port it upstream
+  into Struq's `blocks/catalog.ts` before the next `release:blocks`, or that run removes it.
+
 ## 0.6.0 (2026-11-26)
 
 The skill shows instead of tells: finished reference builds to copy, and every site ships complete. Blocks and canon come from Struq main d0df7a45.
