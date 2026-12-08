@@ -28,10 +28,10 @@
 <br>
 
 ```bash
-npx @struq/skill@latest
+npx skills add struqapp/struq-design
 ```
 
-It finds the AI tools on your machine and installs the skill into each one. Then give your agent a brief:
+It adds the skill to this project, for every AI tool it supports (add `-g` to put it in your home folder instead). Prefer npm? `npx @struq/skill@latest` finds the AI tools on your machine and installs the skill into each. Then give your agent a brief:
 
 ```text
 /struq a portfolio for an architecture studio in Rotterdam, dark, calm, lots of photography
@@ -256,7 +256,7 @@ npx @struq/skill@latest --project
 # update by running it again, or take it out
 npx @struq/skill@latest remove
 
-# with the open skills CLI, which knows 70+ agents
+# the same install, for all your projects
 npx skills add struqapp/struq-design -g
 ```
 
