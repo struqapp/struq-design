@@ -787,6 +787,18 @@
       ]
     },
     {
+      "slug": "pricing-table",
+      "kind": "section",
+      "title": "Pricing table",
+      "does": "The plans a site sells, side by side: one plain column per plan, divided by hairlines and never a row of identical cards, each with its name, who it is for, the price at display size with its period, its feature rows and one action; one plan can be highlighted by a surface step, the one filled button and a plain note under its name, so it reads without colour alone; the plans rise from their bottom edge one after another once when they scroll into view. Every word and price comes from the props, so a brief with no prices gets no table. Phones stack the plans with a hairline between them and full-width 44px actions; reduced motion and pages without scripts show the plans at rest.",
+      "reference": null,
+      "variants": [],
+      "packages": [
+        "@gsap/react",
+        "gsap"
+      ]
+    },
+    {
       "slug": "footer-reveal",
       "kind": "footer",
       "title": "Footer: revealed from under the page",
