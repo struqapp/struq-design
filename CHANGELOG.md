@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Block `pricing-table` (section): the plans a site sells as plain columns divided by hairlines, one highlighted plan
+  by a surface step and a plain note, the plans rising once as they scroll into view. Every word and price comes from
+  the props; only the first four plans are drawn. Ids come from `useId`, so two tables on one page do not clash.
+
 ## 0.6.0 (2026-11-26)
 
 The skill shows instead of tells: finished reference builds to copy, and every site ships complete. Blocks and canon come from Struq main d0df7a45.
