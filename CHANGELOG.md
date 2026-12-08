@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Block `testimonial-wall` (section): what clients say as a wall of plain type, one column on phones, two on tablets
+  and three on desktops by CSS columns, one quote can be featured in the display face, the quotes rising once as they
+  scroll into view. Ids come from `useId`, so two walls on one page do not clash.
+
 ## 0.6.0 (2026-11-26)
 
 The skill shows instead of tells: finished reference builds to copy, and every site ships complete. Blocks and canon come from Struq main d0df7a45.
