@@ -5,6 +5,9 @@
 - Block `testimonial-wall` (section): what clients say as a wall of plain type, one column on phones, two on tablets
   and three on desktops by CSS columns, one quote can be featured in the display face, the quotes rising once as they
   scroll into view. Ids come from `useId`, so two walls on one page do not clash.
+- Block `pricing-table` (section): the plans a site sells as plain columns divided by hairlines, one highlighted plan
+  by a surface step and a plain note, the plans rising once as they scroll into view. Every word and price comes from
+  the props; only the first four plans are drawn. Ids come from `useId`, so two tables on one page do not clash.
 
 ## 0.6.0 (2026-11-26)
 
