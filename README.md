@@ -27,6 +27,8 @@
 
 <br>
 
+**Install in one line**
+
 ```bash
 npx @struq/skill@latest
 ```
@@ -36,6 +38,8 @@ It finds the AI tools on your machine and installs the skill into each one. Then
 ```text
 /struq a portfolio for an architecture studio in Rotterdam, dark, calm, lots of photography
 ```
+
+In Claude Code you can also add it as a plugin: `/plugin marketplace add struqapp/struq-design`. Every install route, one per tool: [struq.app/skill](https://struq.app/skill?utm_source=github-readme-install)
 
 <p align="center"><sub>MIT &nbsp;&middot;&nbsp; no account &nbsp;&middot;&nbsp; Node 18 or newer &nbsp;&middot;&nbsp; Claude Code, Cursor, Codex, OpenCode, Gemini CLI, Copilot and Windsurf</sub></p>
 
