@@ -108,7 +108,7 @@ export function buildPlugin() {
     description:
       "Websites at Awwwards Site of the Day and FWA level for coding agents: one idea, art direction, choreographed motion and real-time 3D, built through the Struq MCP from Struq's hardened blocks (preloaders, page transitions, heroes, WebGL backgrounds, showpieces, sections, footers) plus recipes for glass, light, shaders and scroll choreography.",
     author: { name: "Struq", url: "https://struq.app" },
-    homepage: "https://struq.app",
+    homepage: "https://struq.app/skill?utm_source=claudepluginhub&utm_medium=listing&utm_campaign=directories",
     repository: "https://github.com/struqapp/struq-design",
     license: pkg.license,
     keywords: ["design", "web-design", "gsap", "lenis", "three.js", "awwwards", "mcp", "skill"],
