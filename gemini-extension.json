@@ -1,0 +1,10 @@
+{
+  "name": "struq",
+  "version": "0.6.0",
+  "description": "Struq is a free, open-source design skill for Claude Code, Cursor, Codex and other AI coding tools: your AI settles the direction, type, colour and motion before it builds, so your site looks studio-made, not AI-made.",
+  "mcpServers": {
+    "struq": {
+      "httpUrl": "https://struq.app/api/mcp"
+    }
+  }
+}

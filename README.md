@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  The Struq skill is a free, open-source design skill for Claude Code, Cursor, Codex and other AI coding tools. Your AI directs the site the way a studio would, with an idea, a type pairing, a palette and a motion language, and then builds it from award-tier blocks.
+  Struq is a free, open-source design skill for Claude Code, Cursor, Codex and other AI coding tools: your AI settles the direction, type, colour and motion before it builds, so your site looks studio-made, not AI-made.
 </p>
 
 <p align="center">
@@ -90,7 +90,7 @@ Your agent directs the site before it writes any markup: the idea, the type pair
 
 ### The same brief, with and without the skill
 
-Each pair is one line typed into Claude Haiku, the smallest model, built once with the Struq skill (left) and once without it (right). Both got the same answer at the one stop: yes, and a phone number or an email. The plain builds are shown as they came out. Look at what the skill adds from the same line: an idea of its own, a type pairing, a palette and motion with intent.
+Each pair is one line typed into Claude Haiku, the smallest model, built once with the Struq skill (left) and once without it (right). The plain builds are shown as they came out. Look at what the skill adds from the same line: an idea of its own, a type pairing, a palette and motion with intent.
 
 <p align="center"><sub><b>"A site for Noir Atelier, an independent fashion label launching its first collection."</b> The pair at the top: with the skill it sets Bodoni Moda against ink green and lets a hanging coat carry the page.</sub></p>
 
@@ -267,7 +267,7 @@ As a Claude Code plugin (the command is then `/struq:struq`):
 /plugin install struq@struq
 ```
 
-The screenshot step uses whatever browser tool your agent has (Playwright or similar).
+The look step (`look.mjs`) opens the built site in a headless Chromium through Playwright. It uses the Playwright already in your project, and when there is none it installs `playwright@1.64.1` as a dev dependency and downloads Chromium once.
 
 </details>
 
@@ -275,9 +275,10 @@ The screenshot step uses whatever browser tool your agent has (Playwright or sim
 <summary><b>What it fetches and sends</b></summary>
 <br>
 
-The Struq skill is instructions, the block files and five small Node scripts (`blocks.mjs`, `canon.mjs`, `images.mjs`, `check.mjs`, `log.mjs`) that your agent runs in your project. They read and write files there, including a build log, `STRUQ-LOG.md`.
+The Struq skill is instructions, the block files, three reference builds and small Node scripts (`blocks.mjs`, `canon.mjs`, `images.mjs`, `check.mjs`, `look.mjs`, `log.mjs` and their helpers) that your agent runs in your project. They read and write files there, including a build log, `STRUQ-LOG.md`, and the look step's screenshots in `.struq/look/`.
 
-- **Blocks and canon** ship inside the skill. Nothing is fetched to install a block or write the tokens.
+- **Blocks and canon** ship inside the skill. No block file or token is fetched: both are copied from the skill.
+- **Packages**: adding a block runs `npm install` in your project for the packages that block lists in the catalogue, and `init` installs Struq Icons.
 - **Fonts** load from Google Fonts (or Fontshare, for a face that lives there) in the visitor's browser, as on any site with web fonts.
 - **Photos**, for every slot your own photos do not fill: `images.mjs` reads the public pack list at `https://struq.app/api/media/packs` and downloads the chosen images from `https://struq.app/media/packs/`, or from the same paths on the old domain when struq.app does not answer. Offline it writes plates graded to your palette instead.
 - **The MCP** (`https://struq.app/api/mcp`), if you connect it: your agent calls Struq's tools with your brief. Nothing else leaves your machine.
