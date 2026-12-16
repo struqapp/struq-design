@@ -415,6 +415,17 @@
   }
 }
 
+/* --- testimonial-wall --- */
+/* The quotes arrive from their bottom edge, so with motion and scripts they wait below it from the first paint; the
+   block's script takes over (data-motion) and draws every entrance itself. If the script never arrives they open after
+   3s. Without scripts or under reduced motion nothing is hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.js, .sq-js) [data-blocks] [data-testimonial-wall]:not([data-motion]) [data-quote] {
+    clip-path: inset(100% 0 0 0);
+    animation: struq-open 0s 3s forwards;
+  }
+}
+
 /* --- hero-poster --- */
 /* The poster's top line keeps clear of the site's bar on every width: the sheet's top room is the bar's height (the
    header bar's --hb-top or the menu curtain's --menu-bar-h, shared on the nearest [data-blocks]) plus a breath, and
