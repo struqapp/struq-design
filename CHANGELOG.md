@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `testimonial-wall` block: quotes of mixed length in CSS columns (one, two, three), each a figure with name, role and an optional portrait, a featured quote in the display face, one entrance on scroll, reduced motion at rest. It carries no default quote or name. Added by hand to the copy here; it must be ported to Struq `blocks/catalog.ts` or the next `release:blocks` drops it.
+
 ## 0.6.0 (2026-11-26)
 
 The skill shows instead of tells: finished reference builds to copy, and every site ships complete. Blocks and canon come from Struq main d0df7a45.
