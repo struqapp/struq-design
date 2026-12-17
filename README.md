@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  Struq is a free, open-source design skill for Claude Code, Cursor, Codex and other AI coding tools: your AI settles the direction, type, colour and motion before it builds, so your site looks studio-made, not AI-made.
+  Struq is a free, open-source design skill for Claude Code, Grok Build, Codex and other AI coding tools: your AI settles the direction, type, colour and motion before it builds, so your site looks studio-made, not AI-made.
 </p>
 
 <p align="center">
