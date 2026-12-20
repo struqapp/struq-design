@@ -1,0 +1,133 @@
+/*
+ * struq-ui kit: icons.css (D-203, D-110, D-111, D-112, D-173)
+ *
+ * Import order in the app root:
+ *   @struq/icons/icons.css, @struq/icons/states.css (optional, this file repeats its rules), then this file.
+ * NEVER import @struq/icons/tokens.css or @struq/icons/tokens-neutral.css: the first carries the Struq flame accent,
+ * the second flattens the live accent to currentColor.
+ * The package's label prop is banned (it draws a native SVG title tooltip). Use aria-label plus the kit Tooltip.
+ */
+
+/* Mapping: one tone at rest, taken from the ink of the control that holds the icon. */
+:root {
+  --icon-base: currentColor;
+  /* --icon-accent-live is the canon token icon-accent-live (3:1 on every surface), emitted by tokens.css. */
+}
+
+:where(.sqi) {
+  --icon-accent: var(--icon-base, currentColor);
+}
+
+/* On a filled control the accent stays the on-fill colour (icons.md section 2). */
+:where([data-fill]) {
+  --icon-accent-live: currentColor;
+}
+
+/* The accent goes live on the control being acted on or current. Touch has no hover, so hover is fine pointers only. */
+:where(
+    a,
+    button,
+    summary,
+    label,
+    [role="button"],
+    [role="link"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="menuitemcheckbox"],
+    [role="tab"],
+    [role="option"],
+    [role="switch"],
+    [role="treeitem"]
+  ):where(:focus-visible):where(:not(:disabled, [aria-disabled="true"], [data-disabled])) .sqi,
+:where([data-highlighted]:not([data-disabled])) .sqi,
+:where(
+    a,
+    button,
+    [role="button"],
+    [role="link"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="menuitemcheckbox"],
+    [role="tab"],
+    [role="option"],
+    [role="switch"],
+    [role="treeitem"],
+    [role="row"],
+    li
+  ):where(
+    [aria-current]:not([aria-current="false"]),
+    [aria-selected="true"],
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [aria-expanded="true"],
+    [data-state="active"],
+    [data-state="on"],
+    [data-state="checked"],
+    [data-active]:not([data-active="false"])
+  ):where(:not([aria-disabled="true"], [data-disabled]))
+  .sqi {
+  --icon-accent: var(--icon-accent-live, currentColor);
+}
+
+@media (hover: hover) {
+  :where(
+      a,
+      button,
+      summary,
+      label,
+      [role="button"],
+      [role="link"],
+      [role="menuitem"],
+      [role="menuitemradio"],
+      [role="menuitemcheckbox"],
+      [role="tab"],
+      [role="option"],
+      [role="switch"],
+      [role="treeitem"]
+    ):where(:hover):where(:not(:disabled, [aria-disabled="true"], [data-disabled])) .sqi {
+    --icon-accent: var(--icon-accent-live, currentColor);
+  }
+}
+
+/* Where the live accent is wrong, ink stays ink: filled controls keep the on-fill colour. */
+:where([data-fill]) .sqi {
+  --icon-accent: currentColor;
+}
+
+/* The loader is the one loop, on the canon loop duration (the package default is 1s). */
+@media (prefers-reduced-motion: no-preference) {
+  .sqi[data-icon="loader"]:not([data-animate="none"]) {
+    animation-duration: var(--dur-loop);
+  }
+}
+
+/* Icon motion never plays inside menus, listboxes, nav, tab lists, toolbars and table rows (D-112, D-203). */
+:where([role="menu"], [role="listbox"], nav, [role="tablist"], [role="toolbar"], tr, [role="row"]) .sqi :is([data-part], [data-anim]) {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Reduced motion, both the in-app switch and the OS setting (D-081, D-173): nothing moves, a loader breathes. */
+[data-motion="reduced"] .sqi :is([data-part], [data-anim]) {
+  transition: none !important;
+  animation: none !important;
+}
+
+@keyframes kit-loader-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+
+[data-motion="reduced"] .sqi[data-icon="loader"]:not([data-animate="none"]) {
+  animation: kit-loader-breathe var(--dur-loop) var(--ease) infinite alternate !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sqi[data-icon="loader"]:not([data-animate="none"]) {
+    animation: kit-loader-breathe var(--dur-loop) var(--ease) infinite alternate;
+  }
+}

@@ -227,6 +227,25 @@ npm install @struq/icons
 
 <br>
 
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h/ui-dark.svg"><img src="assets/readme/h/ui-light.svg" width="26" height="26" alt=""></picture> Struq UI, for the app behind the site
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/struq-ui/hero.jpg">
+    <img alt="An app built with the Struq UI skill: a task list with a KPI band, an inspector beside it and the same app on a phone, in Onest on neutral greys." src="assets/readme/struq-ui/hero-light.jpg" width="100%">
+  </picture>
+</p>
+
+The Struq skill directs websites. Its sibling, the Struq UI skill, builds the app screens behind them: dashboards, lists, settings, sign-in and everything a back office needs, on the web, the desktop and the phone. It carries exact values for every token, a starter kit of React components, native tokens for React Native, SwiftUI and Compose, and two gates that fail the build when a screen breaks the rules.
+
+```bash
+npx @struq/skill@latest struq-ui
+```
+
+Use `all` to install both skills at once. Then ask your agent for a screen as you normally would. [What it covers, with screenshots and loops](skills/struq-ui/README.md).
+
+<br>
+
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h/details-dark.svg"><img src="assets/readme/h/details-light.svg" width="26" height="26" alt=""></picture> The details
 
 <details>
@@ -253,8 +272,13 @@ In Codex the command is `$struq`. As a Claude Code plugin it is `/struq:struq`. 
 npx @struq/skill@latest --claude
 npx @struq/skill@latest --project
 
+# the Struq UI skill for app screens, or both skills
+npx @struq/skill@latest struq-ui
+npx @struq/skill@latest all
+
 # update by running it again, or take it out
 npx @struq/skill@latest remove
+npx @struq/skill@latest remove struq-ui
 
 # with the open skills CLI, which knows 70+ agents
 npx skills add struqapp/struq-design -g
@@ -282,6 +306,7 @@ The Struq skill is instructions, the block files and five small Node scripts (`b
 - **Photos**, for every slot your own photos do not fill: `images.mjs` reads the public pack list at `https://struq.app/api/media/packs` and downloads the chosen images from `https://struq.app/media/packs/`, or from the same paths on the old domain when struq.app does not answer. Offline it writes plates graded to your palette instead.
 - **The MCP** (`https://struq.app/api/mcp`), if you connect it: your agent calls Struq's tools with your brief. Nothing else leaves your machine.
 - **The installer** downloads the package from npm, looks for your AI tools' folders in your home folder and copies the skill into them. It sends nothing.
+- **The Struq UI skill** fetches nothing. Its scripts build tokens and check your own files, and nothing leaves your machine.
 
 </details>
 

@@ -1,0 +1,7 @@
+/* The row anatomy of the list screens (D-260): the title in strong with one meta fact beside it, and the next fact with its date in
+   meta. Tokens only, like the app's styles.css; imported by the list screens that use these cells. */
+.cell-next { justify-content: flex-start; }
+/* D-265: one emphasis per row. The deadline reads in muted ink; only an open task past its date is in full ink, beside the late glyph. */
+.cell-next { color: var(--ink-muted); }
+.cell-next[data-late] { color: var(--ink); }
+.cell-next-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-inline-size: 0; }

@@ -1,0 +1,13 @@
+/* The body of a record's own page (D-260): panels on the canvas, two columns from a 56rem canvas. Tokens only. Row one holds the
+   properties and the description, row two the activity at its natural height beside "Meer in <parent>". */
+.rp-grid { display: grid; gap: var(--gap-panel); grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@container page (min-width: 56rem) {
+  .rp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.rp-fact-person { display: inline-flex; align-items: center; gap: var(--gap-control); min-inline-size: 0; }
+/* A FitList needs a box with a height of its own: --rows rows (each carries its hairline, set from the screen: the parent's other records,
+   seven at most), the panel's insets and its header. With more than seven, six show and the counted row. */
+.rp-more { block-size: calc((var(--row-h) + var(--hairline)) * var(--rows, 7) + var(--inset) * 2 + var(--space-8)); }
+.rp-sibling { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--gap-control); inline-size: 100%; min-block-size: var(--row-h); padding: 0; border-radius: 0; justify-content: stretch; text-align: start; font-weight: var(--text-body-weight); }
+.rp-sibling-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-sibling-due { white-space: nowrap; }

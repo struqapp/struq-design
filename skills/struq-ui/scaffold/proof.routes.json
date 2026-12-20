@@ -1,0 +1,18 @@
+{
+  "routes": [
+    { "name": "Taken", "path": "/", "applies": ["normal", "stress", "empty", "loading", "stale", "unreachable", "unauthorised", "rejected"], "split": {"storageKey": "app-inspector", "hide": "Details verbergen", "show": "Details tonen"} },
+    { "name": "Taak", "path": "/taak?open=t3", "applies": ["normal", "stress", "empty", "loading"] },
+    { "name": "Projecten", "path": "/projecten", "applies": ["normal", "stress", "empty", "loading", "stale", "unreachable", "unauthorised", "rejected"], "split": {"storageKey": "app-inspector-projecten", "hide": "Details verbergen", "show": "Details tonen"} },
+    { "name": "Overzicht", "path": "/overzicht", "applies": ["normal", "stress", "empty", "loading", "stale", "unreachable", "unauthorised", "rejected", "no-reading"] },
+    { "name": "Instellingen", "path": "/instellingen", "applies": ["normal", "loading", "unreachable", "unauthorised", "rejected"] },
+    { "name": "Bevestigen", "path": "/instellingen?bevestig=taken", "applies": ["normal"], "modal": true },
+    { "name": "Inloggen", "path": "/inloggen", "applies": ["normal", "loading", "unreachable", "unauthorised", "rejected"], "bare": true },
+    { "name": "Inloggen vol", "path": "/inloggen?layout=full", "applies": ["normal", "rejected"], "bare": true },
+    { "name": "Inloggen showcase", "path": "/inloggen?stage=showcase", "applies": ["normal"], "bare": true },
+    { "name": "Inloggen veld", "path": "/inloggen?stage=field", "applies": ["normal", "loading"], "bare": true },
+    { "name": "Aanmelden", "path": "/aanmelden", "applies": ["normal", "loading", "unreachable"], "bare": true },
+    { "name": "Wachtwoord", "path": "/wachtwoord", "applies": ["normal", "loading", "unreachable"], "bare": true },
+    { "name": "Controleer mail", "path": "/controleer-mail", "applies": ["normal", "unreachable"], "bare": true },
+    { "name": "Code", "path": "/code", "applies": ["normal", "loading", "rejected", "unauthorised"], "bare": true }
+  ]
+}

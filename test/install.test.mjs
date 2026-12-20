@@ -25,6 +25,7 @@ function struq(dir, args = [], cwd = dir) {
 }
 
 const skill = (...parts) => join(...parts, 'struq', 'SKILL.md');
+const ui = (...parts) => join(...parts, 'struq-ui', 'SKILL.md');
 
 test('installs for every tool it finds, and only those', () => {
   const dir = home('.claude', '.cursor');
@@ -91,4 +92,44 @@ test('an unknown option stops with a pointer to --help', () => {
   const result = struq(home(), ['--claud']);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /--help/);
+});
+
+// why: the package carries two skills now; a bare run must keep installing only the Struq skill, and a name must
+// install, update and remove that skill alone.
+test('a bare run installs the Struq skill only', () => {
+  const dir = home('.claude');
+  const result = struq(dir);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(skill(dir, '.claude', 'skills')));
+  assert.ok(!existsSync(ui(dir, '.claude', 'skills')));
+});
+
+test('struq-ui installs the Struq UI skill only, and says how to start it', () => {
+  const dir = home('.claude', '.codex');
+  const result = struq(dir, ['struq-ui']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(ui(dir, '.claude', 'skills')));
+  assert.ok(existsSync(ui(dir, '.agents', 'skills')));
+  assert.ok(!existsSync(skill(dir, '.claude', 'skills')));
+  assert.match(result.stdout, /Struq UI skill/);
+  assert.match(result.stdout, /\/struq-ui <screen>/);
+  assert.match(result.stdout, /\$struq-ui <screen>/);
+});
+
+test('all installs both skills, and a tool flag still narrows it', () => {
+  const dir = home('.claude', '.cursor');
+  const result = struq(dir, ['all', '--claude']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(skill(dir, '.claude', 'skills')));
+  assert.ok(existsSync(ui(dir, '.claude', 'skills')));
+  assert.ok(!existsSync(ui(dir, '.cursor', 'skills')));
+});
+
+test('remove struq-ui leaves the Struq skill in place', () => {
+  const dir = home('.claude');
+  struq(dir, ['all']);
+  const result = struq(dir, ['remove', 'struq-ui']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(!existsSync(join(dir, '.claude', 'skills', 'struq-ui')));
+  assert.ok(existsSync(skill(dir, '.claude', 'skills')));
 });

@@ -1,7 +1,7 @@
 {
   "name": "@struq/skill",
   "version": "0.6.0",
-  "description": "Install the free Struq skill into Claude Code, Cursor, Codex and other AI coding tools: websites at the level of a design studio, built by your own AI.",
+  "description": "Install the free Struq skills into Claude Code, Cursor, Codex and other AI coding tools: websites at the level of a design studio, and calm app and dashboard UI, built by your own AI.",
   "license": "MIT",
   "author": "Struq (https://struq.app)",
   "homepage": "https://struq.app/skill",
@@ -19,6 +19,9 @@
     "web-design",
     "gsap",
     "awwwards",
+    "dashboard",
+    "design-system",
+    "react-native",
     "struq"
   ],
   "type": "module",
