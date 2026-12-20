@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "@kit/generated/tokens.css";
+@import "@struq/icons/icons.css";
+@import "@struq/icons/states.css";
+@import "@kit/icons.css";
+@import "@kit/components/kit.css";
+@import "./fonts.css";
+
+/* The webfont first, then its metric-matched local fallback (src/fonts.css), so the line boxes and text widths agree (D-094). */
+:root {
+  --font-ui: "Onest Variable", "Onest Fallback", "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono Fallback", "JetBrains Mono", ui-monospace, monospace;
+}
+
+html { background: var(--surface-floor); color: var(--ink); font: var(--text-body-weight) var(--text-body-size) / var(--text-body-line) var(--font-ui); letter-spacing: var(--text-body-tracking); }
+body { margin: 0; min-block-size: 100dvh; }
+::selection { background: var(--selection-bg); color: var(--selection-ink); }
+
+/* The app's own styles: tokens only, like the kit's. No class names a domain word: list screens share the cell-, rec-, pick- and
+   add- classes, an overview its ov- ones, settings its set- ones. */
+
+/* ---------- List screens: toolbar search, dialogs, cells ---------- */
+.searchfield { position: relative; flex: 0 1 16rem; min-inline-size: 7rem; display: flex; align-items: center; }
+.searchfield > svg { position: absolute; inset-inline-start: var(--space-3); color: var(--ink-faint); pointer-events: none; }
+.searchfield .field { min-block-size: var(--control-h); min-inline-size: 0; padding-inline: calc(var(--space-3) + var(--icon-md) + var(--space-2)) var(--space-8); }
+/* The room for the clear button is only needed once there is text to clear, so an empty field keeps its width for the placeholder. */
+.searchfield .field:placeholder-shown { padding-inline-end: var(--space-3); }
+.searchfield-clear { position: absolute; inset-inline-end: var(--space-1); }
+
+.pick-list, .add-choices { display: grid; gap: var(--gap-tight); }
+.pick-option { justify-content: flex-start; inline-size: 100%; }
+.add-form { display: grid; gap: var(--space-4); }
+.add-choices { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+
+.cell-due { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-2); font-variant-numeric: tabular-nums; }
+.cell-person { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+.cell-person-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-none { color: var(--ink-faint); }
+
+/* ---------- List screens: the inspector ---------- */
+.rec-title { margin-block-end: calc(-1 * var(--space-3)); }
+.rec-title .field { font-size: var(--text-heading-size); font-weight: var(--text-heading-weight); line-height: var(--text-heading-line); }
+.rec-fields { display: grid; }
+.rec-field { display: grid; grid-template-columns: 8rem minmax(0, 1fr); align-items: center; gap: var(--gap-control); min-block-size: var(--row-h); border-block-end: var(--hairline) solid var(--line); }
+.rec-field:first-child { border-block-start: var(--hairline) solid var(--line); }
+.rec-field-label { color: var(--ink-muted); }
+.rec-field-value { min-inline-size: 0; display: flex; align-items: center; }
+.rec-pick { justify-content: flex-start; gap: var(--space-2); margin-inline-start: calc(-1 * var(--space-2)); padding-inline: var(--space-2); max-inline-size: calc(100% + var(--space-2)); }
+.rec-section { display: grid; gap: var(--space-2); }
+.rec-section > h4 { margin: 0; }
+.rec-heading { display: flex; align-items: center; gap: var(--gap-control); }
+.rec-description { resize: vertical; min-block-size: calc(var(--control-h) * 2); padding-block: var(--space-2); font: inherit; }
+.rec-activity { list-style: none; margin: 0; padding: 0; display: grid; }
+.rec-event { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--gap-control); min-block-size: var(--row-h); border-block-end: var(--hairline) solid var(--line); }
+.rec-event-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-event-time { white-space: nowrap; }
+/* D-265: an activity line is one run at body weight, the actor in ink and the rest in muted ink. */
+.rec-event-said { color: var(--ink-muted); }
+.rec-actor { color: var(--ink); }
+.rec-count { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-control); min-block-size: var(--row-h); border-block-end: var(--hairline) solid var(--line); }
+
+/* ---------- Overzicht: a figures page that scrolls inside its canvas (D-260, 8) ---------- */
+/* A 12-column grid in three tiers by the canvas width, and every panel takes ONE span class (SCAFFOLD.md, "Overview grid"). The
+   class says how wide the panel is, never what it shows, so a new panel is one class and never a new rule here.
+     under 48rem   every panel is a full row.
+     from 48rem    ov-half and ov-side take 6 (pairs); ov-wide and ov-full stay a full row.
+     from 60rem    ov-wide takes 8 and ov-side 4 (a row of 8 + 4, or 4 + 4 + 4); ov-half stays 6; ov-full stays 12.
+   Auto-placement fills a row left to right and never reorders, so a row is gap-free when its spans add up to 12 at every tier. Rows are
+   as tall as their tallest panel. ov-tall (from 60rem) lets one panel run beside two stacked ones. A FitList needs a box with a height
+   of its own, so a FitList panel also takes ov-list (beside others) or ov-feed (alone in its row): a page that scrolls has no row to
+   stretch it into, so the height is counted in rows. */
+.ov-grid { display: grid; gap: var(--gap-panel); grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: stretch; }
+.ov-full, .ov-wide, .ov-side, .ov-half { grid-column: 1 / -1; }
+.ov-list, .ov-feed { block-size: calc((var(--row-h) + var(--hairline)) * 6 + var(--inset) * 2 + var(--space-8)); }
+@container canvas (min-width: 48rem) {
+  .ov-side, .ov-half { grid-column: span 6; }
+  /* Beside other panels a FitList panel takes the row's height: size containment gives it no height of its own, so the row is as tall as
+     the others and the list is stretched into it. Alone in a row (ov-feed) it keeps its counted height. */
+  .ov-list { contain: size; block-size: auto; }
+}
+@container canvas (min-width: 60rem) {
+  .ov-wide { grid-column: span 8; }
+  .ov-side { grid-column: span 4; }
+  .ov-tall { grid-row: span 2; }
+}
+.ov-body { display: grid; gap: var(--space-3); padding: var(--space-3) var(--inset); align-content: start; }
+.ov-total { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); }
+.ov-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--gap-control); inline-size: 100%; min-block-size: var(--row-h); padding: 0; border-radius: 0; justify-content: stretch; text-align: start; }
+.ov-row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-row-due { white-space: nowrap; }
+
+.ov-event { display: grid; grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: var(--gap-control); inline-size: 100%; min-block-size: var(--row-h); padding: 0; border-radius: 0; justify-content: stretch; text-align: start; }
+.ov-event-text, .ov-event-aside { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Instellingen ---------- */
+.set-panel { max-inline-size: var(--shell-column); }
+
+/* An inspector row that is a button: a related row that opens on its own screen. */
+.rec-link { inline-size: 100%; border-radius: 0; justify-content: stretch; text-align: start; }

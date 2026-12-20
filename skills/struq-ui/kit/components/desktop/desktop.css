@@ -1,0 +1,468 @@
+/*
+ * struq-ui kit: components/desktop/desktop.css
+ * The paint for the desktop layer (D-254, D-255). Values are tokens only, like kit.css: colours, durations, curves,
+ * radii and z-indexes come from generated/tokens.css, never from a literal here. It adds to kit.css and overrides none
+ * of it by order: where it changes a kit rule (the end-edge pane, the filling body) it uses a more specific selector.
+ * Rules this file implements:
+ * D-254 (a toolbar, a full-height list, an inspector pane), D-228 (the pane runs the full window height), D-240 (an
+ * icon-only pane toggle; on the end edge AppShell draws it with the right-hand pair `rail` and `rail-close`),
+ * D-122 (selected is the selected ground, the name goes to ink at weight 500, a check in accent), D-099 and D-092 (fixed
+ * row height, every slot reserved, the row menu button shows by visibility, the bulk bar floats), D-236 (the list and
+ * the inspector scroll inside their boxes with a fade and no track), D-054 (numbers right-aligned and tabular), D-121
+ * (focus is the focus ground and a 2px inset line), D-063 (coarse hit areas), D-073 (only the hover ground eases, at the hover duration), D-081 (reduced motion).
+ * D-260 adds: the context above a list (a band and a next-actions list that stay in the flow only while the list keeps 8 rows),
+ * the select-all box, the row's quick actions, the menu heading and group labels, the header's centre and title slots, and the
+ * record page (fact strip, pager, body).
+ * Import it with the desktop layer; it needs generated/tokens.css and kit.css first.
+ */
+
+:root {
+  /* The inspector pane: its least and greatest width, from the pane tokens (D-233). SplitView reads both. */
+  --pane-min: var(--shell-pane-min);
+  --pane-max: var(--shell-pane-max);
+  /* The strip kept under the last row so the bulk bar never covers a row (D-092). */
+  --lv-reserve: calc(var(--control-h) + var(--space-8));
+}
+
+/* ---------- Shell: the filling body (D-254) ---------- */
+
+/* A working surface fills the canvas and scrolls its own list; the body itself does not scroll (D-090, D-254). */
+.body[data-fill] { overflow: hidden; }
+.body[data-fill] > .page { block-size: 100%; padding: 0; gap: 0; grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+
+/* ---------- Pane on the canvas's end edge, and its resize handle (D-254, D-228) ---------- */
+.stage[data-pane-side="end"] { grid-template-columns: minmax(0, 1fr) var(--pane-w); }
+.stage[data-pane-side="end"][data-pane="open"] { --pane-w: var(--pane-size, var(--shell-pane)); }
+.stage[data-pane-side="end"] > .main { grid-column: 1; }
+.stage[data-pane-side="end"] > .pane { grid-column: 2; }
+.stage[data-pane-side="end"] .pane-inner {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  inline-size: var(--pane-size, var(--shell-pane));
+  border-inline-end: 0;
+  border-inline-start: var(--hairline) solid var(--line);
+  transform: translateX(100%);
+}
+.stage[data-pane-side="end"] .pane[data-open="true"] .pane-inner { transform: none; }
+@media (prefers-reduced-motion: reduce) { .stage[data-pane-side="end"] .pane-inner { transform: none; } }
+[data-motion="reduced"] .stage[data-pane-side="end"] .pane-inner { transform: none; }
+.split-fallback[data-side="end"] { grid-template-columns: minmax(0, 1fr) var(--shell-pane); }
+.split-fallback[data-side="end"] > aside { order: 2; }
+
+.pane-resizer { position: absolute; inset-block: 0; z-index: var(--z-raised); inline-size: var(--space-2); cursor: col-resize; touch-action: none; outline: none; }
+.pane-resizer[data-side="end"] { inset-inline-start: calc(-1 * var(--space-1)); }
+.pane-resizer[data-side="start"] { inset-inline-end: calc(-1 * var(--space-1)); }
+.pane-resizer::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(50% - var(--focus-width) / 2); inline-size: var(--focus-width); background: transparent; transition: background-color var(--dur-hover) var(--ease); }
+@media (hover: hover) { .pane-resizer:hover::after { background: var(--focus); } }
+.pane-resizer[data-dragging]::after { background: var(--focus); transition: none; }
+/* Keyboard focus is the canon's focus: the focus ground plus the 2px line, flush inside the handle's own box (D-121). The hover line steps aside. */
+.pane-resizer:focus-visible { background: var(--ground-focus); outline: var(--focus-width) solid var(--focus); outline-offset: calc(-1 * var(--focus-width)); transition: none; }
+.pane-resizer:focus-visible::after { background: transparent; }
+.stage:has(.pane-resizer[data-dragging]) { user-select: none; cursor: col-resize; }
+@media (pointer: coarse) { .pane-resizer { inline-size: var(--space-4); } }
+
+/* ---------- Workspace: toolbar over the list (D-254) ---------- */
+/* Four rows, each named, so an absent context or banner is an empty auto row of no height and the list always takes the 1fr (D-092). */
+.ws { container: ws / inline-size; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); block-size: 100%; min-block-size: 0; min-inline-size: 0; }
+.ws-context { grid-row: 1; }
+.ws-toolbar { grid-row: 2; }
+.ws-banner { grid-row: 3; }
+.ws-list { grid-row: 4; }
+.ws-toolbar { display: flex; align-items: center; gap: var(--gap-control); box-sizing: border-box; min-inline-size: 0; padding: var(--space-2) var(--inset); border-block-end: var(--hairline) solid var(--line); }
+.ws-title { margin: 0; flex: none; white-space: nowrap; }
+.ws-count { flex: none; min-inline-size: 3ch; }
+.ws-tally { flex: none; min-inline-size: 12ch; text-align: end; white-space: nowrap; }
+@container ws (max-width: 56rem) { .ws-tally { display: none; } }
+.ws-filters { flex: 1; display: flex; align-items: center; gap: var(--gap-control); min-inline-size: 0; overflow: clip; overflow-clip-margin: var(--focus-width); }
+.ws-actions { flex: none; display: inline-flex; align-items: center; gap: var(--gap-control); }
+/* The filters that sit at the toolbar's right: the folded Filters menu and the search (D-260). */
+/* The main filter is a segmented control in words: each segment is as wide as its word and never wraps (D-260). */
+.ws-filters .segmented { flex: none; grid-auto-columns: auto; }
+.ws-filters .segmented .segment { white-space: nowrap; padding-inline: var(--space-3); }
+.ws-filters-end { margin-inline-start: auto; display: flex; align-items: center; gap: var(--gap-control); min-inline-size: 0; }
+/* The select-all box (D-260): its box sits over the rows' check slot, so the two share one x. */
+.ws-selectall { flex: none; inline-size: var(--control-h-sm); block-size: var(--control-h-sm); min-block-size: 0; padding: 0; justify-content: center; margin-inline-start: calc((var(--icon-md) - var(--control-h-sm)) / 2); }
+.ws-selectall-box { display: inline-grid; place-items: center; inline-size: var(--icon-md); block-size: var(--icon-md); box-sizing: border-box; border: var(--hairline) solid var(--line-control); border-radius: var(--radius-xs); }
+.ws-selectall:not([data-state="none"]) .ws-selectall-box { border-color: var(--accent); color: var(--accent); }
+.ws-selectall[aria-disabled] { cursor: default; }
+.ws-selectall[aria-disabled] .ws-selectall-box { border-color: var(--line); }
+/* Narrow: two short rows, not a tower. The actions sit on the first row, the filters on one second row that scrolls sideways
+   (no track, the edge fades) instead of wrapping into more rows. */
+@container ws (max-width: 40rem) {
+  .ws-toolbar { flex-wrap: wrap; row-gap: var(--space-1); }
+  .ws-actions { order: 1; margin-inline-start: auto; }
+  .ws-filters { order: 2; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; overflow-y: clip; overscroll-behavior-x: contain; scrollbar-width: none; padding-block: var(--focus-width); margin-block: calc(-1 * var(--focus-width));}
+  /* A row that still holds more than its width (the folded Segmented is the smallest it goes) scrolls and says so: the edge it hides
+     fades. ListInspector measures it and sets data-overflow. */
+  /* canon-allow: gradient the scroll-edge mask is an alpha ramp, not a decorative gradient (D-236) */
+  .ws-filters[data-overflow] { mask-image: linear-gradient(to right, var(--ink) calc(100% - var(--space-4)), transparent); }
+  .ws-filters::-webkit-scrollbar { display: none; }
+  .ws-filters > :not(.seg-slot) { flex: none; }
+  /* The folded filter menu and the search share what the main filter leaves, never more: the end group takes the rest of the row
+     and its search field gives way inside it, so all three controls sit inside the screen (the touch proof checks 360 and 390). */
+  .ws-filters > .ws-filters-end { flex: 1 1 0; min-inline-size: 0; }
+  .ws-filters-end > :not(:first-child) { min-inline-size: 0; }
+}
+/* The banner takes no room at rest: an empty strip under the toolbar reads as a gap (D-248). When it shows it
+   overlays the column-header strip on the list's own ground, so the list never moves (D-092). */
+.ws-banner { position: relative; block-size: 0; z-index: var(--z-raised); }
+.ws-banner .banner { inset-block-start: 0; inset-inline: 0; padding-inline: var(--inset); block-size: var(--control-h-sm); background: var(--host, var(--surface-0)); border-block-end: var(--hairline) solid var(--line); }
+.ws-banner:not([data-on]) .banner { display: none; }
+/* ---------- The context above a list (D-260) ---------- */
+/* Both parts stay mounted. One that does not fit leaves the flow and is not drawn, so the list under it never moves. */
+.ws-context { position: relative; min-inline-size: 0; }
+.lc-part { box-sizing: border-box; min-inline-size: 0; }
+.lc-part[data-hidden] { position: absolute; inset-inline: 0; inset-block-start: 0; visibility: hidden; pointer-events: none; }
+.lc-band { padding: var(--space-4) var(--inset) var(--space-3); }
+/* The next actions: a title row, then rows as tall as the list's own, so the two read as one table (D-260). */
+.nx { display: grid; }
+.nx-title { display: flex; align-items: center; gap: var(--gap-control); margin: 0; padding: var(--space-2) var(--inset) var(--space-1); }
+.nx-count { flex: none; }
+.nx-box { min-block-size: 0; border-block-start: var(--hairline) solid var(--line); }
+.nx .fit-row { padding: 0; }
+.nx .fit-more { inline-size: 100%; padding-inline: var(--inset); text-align: start; }
+.nx-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-control); flex: 1; min-inline-size: 0; inline-size: 100%; min-block-size: var(--row-h); padding: 0 var(--inset); border-radius: 0; text-align: start; font-weight: var(--text-body-weight); }
+.nx-main { display: flex; align-items: baseline; gap: var(--gap-control); min-inline-size: 0; flex: 1; }
+.nx-name { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-meta { flex: 0 1000 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-trail { flex: none; display: inline-flex; align-items: center; gap: var(--gap-tight); color: var(--ink-muted); white-space: nowrap; }
+
+.ws-list { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); min-block-size: 0; min-inline-size: 0; }
+
+/* ---------- List view (D-254, D-255, D-122, D-099) ---------- */
+/* A free-space column keeps a minimum (D-254): the primary one 192px (a readable title), any other 80px, from the spacing tokens. */
+.lv { --lv-primary-min: calc(var(--space-16) * 3); --lv-fr-min: calc(var(--space-16) + var(--space-4)); position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); block-size: 100%; min-block-size: 0; min-inline-size: 0; container: lv / inline-size; }
+.lv-head, .lv-row { display: grid; grid-template-columns: var(--lv-cols); align-items: center; column-gap: var(--gap-control); box-sizing: border-box; padding-inline: var(--inset); }
+.lv-head { min-block-size: var(--control-h-sm); border-block-end: var(--hairline) solid var(--line); color: var(--ink-muted); user-select: none; }
+.lv-row {
+  block-size: var(--row-h);
+  border-block-end: var(--hairline) solid var(--line);
+  font: var(--text-body-weight) var(--text-body-size) / var(--text-body-line) var(--font-ui);
+  letter-spacing: var(--text-body-tracking);
+  color: var(--ink);
+  cursor: default;
+  user-select: none;
+  outline: none;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+/* A plain list may show hover and selected together: they are different grounds (D-123). Selected is last, so it wins. */
+@media (hover: hover) { .lv-row:hover { background: var(--ground-hover); } }
+.lv-row[data-selected] { background: var(--ground-selected); }
+.lv-row:focus-visible { background: var(--ground-focus); outline: var(--focus-width) solid var(--focus); outline-offset: calc(-1 * var(--focus-width)); transition: none; }
+.lv-cell { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A figure sits right-aligned beside text that sits left-aligned: its end padding keeps "€ 58,00" and "Creditcard" apart (D-054). */
+.lv-cell[data-num] { text-align: end; font-variant-numeric: tabular-nums; padding-inline-end: var(--space-2); }
+.lv-head .lv-cell[data-num] { font-variant-numeric: normal; }
+/* The selected cue (D-122): the name to weight 500 beside the check, on the selected ground. */
+.lv-row[data-selected] .lv-cell[data-primary] { font-weight: var(--text-strong-weight); }
+.lv-status { display: flex; align-items: center; }
+/* The check slot keeps its place whether or not a row is selected, so selecting moves nothing (D-092). */
+.lv-check { display: inline-grid; place-items: center; inline-size: var(--icon-md); block-size: var(--icon-md); color: var(--accent); }
+.lv-end { display: flex; align-items: center; justify-content: flex-end; min-inline-size: 0; }
+/* D-260: the end slot is as wide as the menu button and the quick buttons together, reserved at rest. A touch screen and the narrowest
+   level draw the menu button alone and reserve only that. The level is measured by ListView against the list's own width. */
+.lv { --lv-end-full: var(--lv-end-wide, var(--control-h-sm)); }
+.lv-quick { display: inline-flex; align-items: center; }
+.lv[data-level="3"] .lv-quick { display: none; }
+@media (hover: none), (pointer: coarse) { .lv { --lv-end-full: var(--control-h-sm); } .lv-quick { display: none; } }
+.lv-menu-btn { visibility: hidden; inline-size: var(--control-h-sm); min-block-size: var(--control-h-sm); }
+.lv-row:hover .lv-menu-btn, .lv-row:focus-within .lv-menu-btn, .lv-row[data-selected] .lv-menu-btn, .lv-menu-btn[data-state="open"] { visibility: visible; }
+@media (hover: none) { .lv-menu-btn { visibility: visible; } }
+@media (pointer: coarse) { .lv-menu-btn { inline-size: var(--target-coarse-min); min-block-size: var(--target-coarse-min); } }
+
+/* The list narrows when the inspector opens, and on a phone: ListView measures what each level of columns needs against its own
+   width and draws the richest that fits (data-level 0 to 3; --lv-cols is that level's tracks). The probes below are what it measures. */
+.lv-fits, .lv-wprobe { position: absolute; inset-block-start: 0; inset-inline-start: 0; visibility: hidden; pointer-events: none; }
+.lv-fits { inline-size: 0; block-size: 0; }
+.lv-fit { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; inline-size: min-content; box-sizing: border-box; column-gap: var(--gap-control); padding-inline: var(--inset); }
+.lv-wprobe { display: grid; inline-size: max-content; justify-items: start; }
+
+/* The title with one meta fact beside it (D-260): the meta gives way first, down to nothing, and only then the title shortens.
+   Flex shrink is a ratio of the basis, so the meta carries the large share and the title the small one. */
+.lv-title { display: flex; align-items: baseline; gap: var(--gap-control); min-inline-size: 0; }
+.lv-title-text { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-title-meta { flex: 0 1000 auto; min-inline-size: 0; max-inline-size: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The scroller is the one scroll region: the header above it never moves, more past an edge fades there and there is no
+   track, so the header and the rows share one width (D-236, D-090). */
+.lv-body { display: grid; grid-template-rows: minmax(0, 1fr); min-block-size: 0; }
+.lv-scroll[data-scroll] { min-block-size: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; scrollbar-gutter: auto; scroll-padding-block: var(--row-h); }
+.lv-scroll::-webkit-scrollbar { display: none; }
+.lv-scroll > .read-state { block-size: auto; min-block-size: 100%; }
+.lv-scroll > .result-face { min-block-size: 100%; }
+.lv-scroll[data-reserve] .lv-rows::after { content: ""; display: block; block-size: var(--lv-reserve); }
+.lv-twin { pointer-events: none; overflow: hidden; }
+.lv-probe { position: absolute; inset-block-start: 0; inset-inline: 0; block-size: var(--row-h); visibility: hidden; pointer-events: none; }
+
+/* ---------- Menu sections and the long press target (D-255) ---------- */
+.menu-sep { display: block; block-size: var(--hairline); margin: var(--space-1); padding: 0; border: 0; background: var(--line); }
+.menu-sheet .menu-sep { margin-inline: 0; }
+/* D-260: the object's name over a menu, then each group under its small label. Neither is an item: no hover, no focus. */
+.menu-heading { padding: var(--space-1) var(--space-2); color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: none; }
+.menu-group { padding: var(--space-2) var(--space-2) var(--space-1); color: var(--ink-faint); user-select: none; }
+.menu-heading + .menu-group { padding-block-start: var(--space-1); }
+.menu-sheet .menu-group { margin: var(--space-3) 0 var(--space-1); padding: 0 var(--space-2); }
+[data-ctx-touch] { -webkit-touch-callout: none; }
+
+/* ---------- Bulk bar: an overlay over the list's bottom edge (D-255, D-092) ---------- */
+.bulk-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--space-4);
+  z-index: var(--z-raised);
+  margin-inline: auto;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 2 * var(--space-4));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-row);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border: var(--hairline) solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+}
+.bulk-count { min-inline-size: 14ch; white-space: nowrap; }
+.bulk-actions { display: flex; align-items: center; gap: var(--gap-control); min-inline-size: 0; }
+
+/* ---------- Inspector pane (D-254) ---------- */
+.insp { display: flex; flex-direction: column; flex: 1; min-block-size: 0; }
+.insp-head { flex: none; display: flex; align-items: center; gap: var(--gap-control); box-sizing: border-box; block-size: var(--shell-header); padding-inline: var(--inset) var(--space-2); border-block-end: var(--hairline) solid var(--line); }
+.insp-title { margin: 0; flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: none; }
+.insp-scroll[data-scroll] { flex: 1; min-block-size: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; scrollbar-gutter: auto; }
+.insp-scroll::-webkit-scrollbar { display: none; }
+.insp-scroll > .result-face { min-block-size: 100%; }
+.insp-body { display: grid; gap: var(--gap-section); align-content: start; padding: var(--space-4) var(--inset); }
+.sheet .insp-body { padding: 0; }
+.insp-names { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap-tight); }
+.insp-names > li { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
+/* ---------- Help sheet groups (D-128, D-255) ---------- */
+.key-groups { display: grid; gap: var(--gap-section); }
+.key-group-heading { margin: 0 0 var(--space-1); color: var(--ink-muted); }
+
+/* ---------- Sortable column headers (D-255) ---------- */
+.lv-sort { display: inline-flex; align-items: center; gap: var(--gap-tight); max-inline-size: 100%; min-inline-size: 0; margin: 0; padding: 0; border: 0; border-radius: var(--radius-xs); background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.lv-sort[data-num] { flex-direction: row-reverse; }
+.lv-sort:hover, .lv-sort[data-on] { color: var(--ink); }
+.lv-sort:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-width); }
+.lv-sort-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.lv-sort-arrow { display: inline-grid; place-items: center; flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+
+/* ---------- Filter menu: groups inside one popover (D-260) ---------- */
+.fm-group { display: grid; gap: var(--gap-tight); padding-block-end: var(--space-1); }
+.fm-group + .fm-group { padding-block-start: var(--space-1); border-block-start: var(--hairline) solid var(--line); }
+.fm-axis { padding: var(--space-1) var(--space-2); color: var(--ink-faint); }
+
+/* ---------- Header slots for a record page (D-260) ---------- */
+/* The centre slot takes the tabs' grid area (a header has one or the other), so the sub-views sit in the free middle of the header. */
+.hdr-centre { grid-area: tabs; display: flex; justify-content: center; align-items: center; min-inline-size: 0; }
+.hdr-centre:empty { display: none; }
+.header[data-fold="2"]:has(.hdr-tabs:empty):has(.hdr-centre:not(:empty)) { grid-template-areas: "lead title status global" "tabs tabs tabs actions"; }
+.header[data-fold="2"] .hdr-centre { justify-content: flex-start; padding-block: var(--space-1); }
+.rp-headline { display: flex; align-items: center; gap: var(--gap-control); min-inline-size: 0; }
+.rp-title { margin: 0; min-inline-size: 0; max-inline-size: min(36ch, 36vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-status { display: inline-flex; flex: none; }
+.rp-tabs .segment { min-inline-size: 0; }
+
+/* ---------- Record page: fact strip, pager, body (D-260) ---------- */
+/* The strip runs the canvas's full width right under the header, so the page starts flush with it. */
+.page:has(> .rp) { padding-block-start: 0; gap: 0; }
+.rp { display: grid; gap: var(--gap-panel); align-content: start; min-inline-size: 0; }
+.rp-facts { margin: 0 calc(-1 * var(--inset-canvas)); padding: var(--space-3) var(--inset-canvas); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gap-section); border-block-end: var(--hairline) solid var(--line); }
+.rp-fact { display: grid; gap: var(--gap-tight); min-inline-size: 0; align-content: start; }
+.rp-fact-label { margin: 0; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-fact-value { margin: 0; min-inline-size: 0; min-block-size: var(--control-h-sm); display: flex; align-items: center; gap: var(--gap-control); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A fact that opens a menu: quiet at rest, a ground on hover, its text kept on the strip's own line. */
+.rp-fact .rp-fact-pick { min-block-size: var(--control-h-sm); max-inline-size: calc(100% + var(--space-2)); min-inline-size: 0; margin-inline-start: calc(-1 * var(--space-2)); padding-inline: var(--space-2); overflow: hidden; white-space: nowrap; }
+.rp-pager { justify-self: end; display: inline-flex; align-items: center; gap: var(--gap-tight); margin-block-start: calc(-1 * var(--space-2)); }
+.rp-pager-count { min-inline-size: 12ch; text-align: end; white-space: nowrap; }
+.rp-body { display: grid; gap: var(--gap-panel); min-inline-size: 0; align-content: start; }
+@container page (max-width: 36rem) { .rp-facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-3); } }
+
+/* ============================================================================================================================
+   Back office patterns (D-269): the reader (.rd), the entity cards (.ec) and the week agenda (.wa).
+   Tokens only. Surfaces step (.s-0 canvas, .s-1 side panes and cards), nothing floats in the flow, motion is the control duration
+   and nothing else. Every width that decides a layout is a container width, never the viewport (D-264).
+   ============================================================================================================================ */
+
+/* ---------- Reader: sources, list, reading pane (D-269) ---------- */
+/* The list's width is a number the person can change (--rd-list-w, written by the drag handle); the clamp keeps the sources pane and the
+   reading pane's minimum alive at any canvas width. Under --rd-wide the reader shows one pane at a time (data-narrow). */
+.rd { --rd-sources-w: calc(var(--space-16) * 3); --rd-read-min: calc(var(--space-16) * 5); --rd-wide: 52rem; container: rd / inline-size; position: relative; display: grid; grid-template-rows: minmax(0, 1fr); block-size: 100%; min-block-size: 0; min-inline-size: 0; }
+.rd-body { display: grid; grid-template-columns: var(--rd-sources-w) clamp(var(--shell-pane-min), var(--rd-list-w, var(--shell-pane)), min(var(--shell-pane-max), calc(100cqi - var(--rd-sources-w) - var(--rd-read-min)))) minmax(0, 1fr); min-block-size: 0; min-inline-size: 0; }
+.rd[data-narrow] .rd-body { grid-template-columns: minmax(0, 1fr); }
+.rd[data-narrow][data-view="list"] .rd-read { display: none; }
+.rd[data-narrow][data-view="reading"] .rd-list { display: none; }
+
+.rd-sources { display: block; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: var(--space-3) var(--space-2); border-inline-end: var(--hairline) solid var(--line); }
+.rd-sources::-webkit-scrollbar { display: none; }
+.rd-source-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap-tight); }
+.rd .rd-source { inline-size: 100%; justify-content: flex-start; color: var(--ink-muted); font-weight: var(--text-body-weight); }
+.rd .rd-source[data-current] { color: var(--ink); background: var(--ground-selected); font-weight: var(--text-strong-weight); }
+.rd-source-glyph { display: inline-grid; flex: none; }
+.rd-source-label { flex: 1; min-inline-size: 0; display: grid; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The selected weight is reserved by a hidden twin, so choosing a source moves nothing (D-092). */
+.rd-source-label::after { content: attr(data-label); font-weight: var(--text-strong-weight); block-size: 0; overflow: hidden; visibility: hidden; }
+.rd-source-count { flex: none; margin-inline-start: auto; }
+
+.rd-list { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; min-inline-size: 0; border-inline-end: var(--hairline) solid var(--line); }
+.rd[data-narrow] .rd-list { border-inline-end: 0; }
+.rd-list-head { display: flex; align-items: center; gap: var(--gap-control); box-sizing: border-box; min-inline-size: 0; padding: var(--space-2) var(--inset); border-block-end: var(--hairline) solid var(--line); }
+.rd-search { position: relative; flex: 1; display: grid; align-items: center; min-inline-size: 0; }
+.rd-search > svg:first-child { position: absolute; inset-inline-start: var(--space-3); color: var(--ink-muted); pointer-events: none; }
+.rd-search .field { padding-inline: calc(var(--space-3) + var(--icon-md) + var(--space-2)) var(--space-3); }
+.rd-search:has(.rd-search-clear) .field { padding-inline-end: var(--control-h); }
+.rd-search .rd-search-clear { position: absolute; inset-inline-end: 0; inline-size: var(--control-h); }
+.rd-count { flex: none; min-inline-size: 10ch; text-align: end; white-space: nowrap; }
+.rd .rd-source-pick { flex: none; max-inline-size: 45%; min-inline-size: 0; }
+.rd-source-pick-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-list-body { display: grid; grid-template-rows: minmax(0, 1fr); min-block-size: 0; }
+.rd-scroll { min-block-size: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-padding-block: var(--row-2line-h); }
+.rd-scroll::-webkit-scrollbar { display: none; }
+.rd-scroll > .read-state { block-size: auto; min-block-size: 100%; }
+.rd-scroll > .result-face { min-block-size: 100%; }
+
+/* A row of two lines: the flag slot is always there, so unread and read rows keep one grid (D-092). Weight (D-265): only the sender is
+   strong, and only while the message is unread; everything else reads at meta or body weight. */
+.rd-row { display: grid; grid-template-columns: var(--icon-md) minmax(0, 1fr); align-items: center; column-gap: var(--gap-control); box-sizing: border-box; block-size: var(--row-2line-h); padding-inline: var(--inset); border-block-end: var(--hairline) solid var(--line); cursor: default; user-select: none; outline: none; transition: background-color var(--dur-hover) var(--ease); }
+@media (hover: hover) { .rd-row:hover { background: var(--ground-hover); } }
+.rd-row[data-selected] { background: var(--ground-selected); }
+.rd-row:focus-visible { background: var(--ground-focus); outline: var(--focus-width) solid var(--focus); outline-offset: calc(-1 * var(--focus-width)); transition: none; }
+.rd-flag { display: inline-grid; place-items: center; color: var(--ink-muted); }
+.rd-main { display: grid; min-inline-size: 0; }
+.rd-top, .rd-sub { display: flex; align-items: baseline; gap: var(--gap-control); min-inline-size: 0; }
+.rd-sender { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--text-body-weight) var(--text-body-size) / var(--text-body-line) var(--font-ui); letter-spacing: var(--text-body-tracking); color: var(--ink-muted); }
+.rd-row[data-unread] .rd-sender { font: var(--text-strong-weight) var(--text-strong-size) / var(--text-strong-line) var(--font-ui); letter-spacing: var(--text-strong-tracking); color: var(--ink); }
+.rd-time { flex: none; white-space: nowrap; }
+/* The subject and the preview are one run of text with one ellipsis at its end, so a narrow list never shows a sliver of each. */
+.rd-sub-text { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-preview { margin-inline-start: var(--space-2); }
+.rd-clip { flex: none; display: inline-grid; margin-inline-start: auto; }
+.rd-twin { pointer-events: none; overflow: hidden; }
+.rd-twin .rd-top, .rd-twin .rd-sub { justify-content: space-between; }
+
+/* The drag handle sits on the list's end edge, drawn like the inspector's (a flush 2px line, a focus ground). */
+.rd-sep { position: absolute; inset-block: 0; inset-inline-end: calc(-1 * var(--space-1)); z-index: var(--z-raised); inline-size: var(--space-2); cursor: col-resize; touch-action: none; outline: none; }
+.rd-sep::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(50% - var(--focus-width) / 2); inline-size: var(--focus-width); background: transparent; transition: background-color var(--dur-hover) var(--ease); }
+@media (hover: hover) { .rd-sep:hover::after { background: var(--focus); } }
+.rd-sep[data-dragging]::after { background: var(--focus); transition: none; }
+.rd-sep:focus-visible { background: var(--ground-focus); outline: var(--focus-width) solid var(--focus); outline-offset: calc(-1 * var(--focus-width)); transition: none; }
+.rd-sep:focus-visible::after { background: transparent; }
+.stage:has(.rd-sep[data-dragging]) { user-select: none; cursor: col-resize; }
+
+/* The reading pane: the subject, the icon toolbar, then the message in its own scroller. */
+.rd-read { display: grid; grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; min-inline-size: 0; }
+.rd-read-head { display: grid; gap: var(--space-2); box-sizing: border-box; padding: var(--space-4) var(--inset) var(--space-2); min-inline-size: 0; }
+.rd-read-title { margin: 0; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: none; }
+.rd[data-narrow] .rd-read-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.rd-tools { display: flex; align-items: center; gap: var(--gap-tight); min-block-size: var(--control-h); min-inline-size: 0; margin-inline-start: calc((var(--icon-lg) - var(--control-h)) / 2); }
+.rd-tools-end { margin-inline-start: auto; }
+.rd-read-twin .rd-tools { gap: var(--gap-tight); }
+.rd-read-twin, .rd-empty { grid-row: 1 / -1; }
+.rd-read-twin { display: grid; grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; pointer-events: none; }
+.rd-read-scroll { min-block-size: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.rd-read-scroll::-webkit-scrollbar { display: none; }
+.rd-body-pad { box-sizing: border-box; max-inline-size: var(--shell-measure-prose); padding: var(--space-2) var(--inset) var(--space-8); }
+.rd-msg-twin { display: grid; gap: var(--space-3); }
+.rd-msg-twin-head { display: flex; align-items: center; gap: var(--gap-control); margin-block-end: var(--space-2); }
+.rd-msg-twin-lines { display: grid; gap: var(--space-1); flex: 1; min-inline-size: 0; }
+.rd-empty { min-block-size: 100%; }
+
+/* ---------- Entity cards (D-269) ---------- */
+/* Cards per row come from the container's own width, in steps (1, 2, 3, 4, 5), and the keyboard reads the same count back from the grid. */
+.ec { container: ec / inline-size; min-inline-size: 0; }
+.ec-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-panel); min-inline-size: 0; }
+@container ec (min-width: 30rem) { .ec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container ec (min-width: 45rem) { .ec-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container ec (min-width: 60rem) { .ec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container ec (min-width: 75rem) { .ec-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.ec-card { position: relative; display: grid; box-sizing: border-box; min-inline-size: 0; padding: var(--space-4); border-radius: var(--radius-md); cursor: default; user-select: none; outline: none; transition: background-color var(--dur-hover) var(--ease); }
+@media (hover: hover) { .ec-card:hover { background: var(--ground-hover); } }
+.ec-card[data-selected] { background: var(--ground-selected); }
+.ec-card:focus-visible { background: var(--ground-focus); outline: var(--focus-width) solid var(--focus); outline-offset: calc(-1 * var(--focus-width)); transition: none; }
+.ec-cell { display: grid; row-gap: var(--space-4); min-inline-size: 0; }
+.ec-head { display: grid; grid-template-columns: auto minmax(0, 1fr) var(--control-h-sm); align-items: start; column-gap: var(--gap-control); min-inline-size: 0; }
+.ec-twin .ec-head { grid-template-columns: auto minmax(0, 1fr); }
+.ec-id { display: grid; min-inline-size: 0; }
+.ec-name, .ec-meta { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ec .ec-menu-btn { visibility: hidden; inline-size: var(--control-h-sm); min-block-size: var(--control-h-sm); margin-block-start: calc((var(--size-avatar-md) - var(--control-h-sm)) / 2); }
+.ec-card:hover .ec-menu-btn, .ec-card:focus-within .ec-menu-btn, .ec-card[data-selected] .ec-menu-btn, .ec .ec-menu-btn[data-state="open"] { visibility: visible; }
+@media (hover: none) { .ec .ec-menu-btn { visibility: visible; } }
+@media (pointer: coarse) { .ec .ec-menu-btn { inline-size: var(--target-coarse-min); min-block-size: var(--target-coarse-min); } .ec-head { grid-template-columns: auto minmax(0, 1fr) var(--target-coarse-min); } }
+/* The state row is reserved at rest, so a card without states is as tall as one with two (D-092). */
+.ec-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-control); min-inline-size: 0; min-block-size: calc(var(--text-meta-size) * var(--text-meta-line)); }
+.ec-states { display: inline-flex; align-items: center; gap: var(--gap-control); min-inline-size: 0; overflow: hidden; }
+.ec-card .mark-word { font: var(--text-meta-weight) var(--text-meta-size) / var(--text-meta-line) var(--font-ui); letter-spacing: var(--text-meta-tracking); }
+.ec-date { flex: none; margin-inline-start: auto; white-space: nowrap; }
+.ec-twin { pointer-events: none; }
+.ec-face { display: grid; min-block-size: calc(var(--space-16) * 4); }
+
+/* ---------- Week agenda (D-269) ---------- */
+/* One hour is --wa-hour tall, so a minute is a number the events multiply: --s (start) and --d (duration) are minutes, --col and --cols
+   are the lane. The head sits after the grid in the DOM and above it by order, so the grid's blocks never paint over it. */
+.wa { --wa-hour: calc(var(--space-12) + var(--space-2)); --wa-gutter: var(--space-12); --wa-day-view: 44rem; container: wa / inline-size; display: grid; grid-template-rows: auto auto minmax(0, 1fr); block-size: 100%; min-block-size: 0; min-inline-size: 0; }
+.wa-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--gap-region); box-sizing: border-box; min-inline-size: 0; padding: var(--space-2) var(--inset); border-block-end: var(--hairline) solid var(--line); }
+.wa-nav { display: flex; align-items: center; gap: var(--gap-control); }
+.wa-week { min-inline-size: 0; white-space: nowrap; }
+.wa-filter { margin-inline-start: auto; min-inline-size: 0; }
+.wa-filter .segmented { max-inline-size: 100%; }
+.wa[data-day-view] .wa-nav { display: contents; }
+.wa[data-day-view] .wa-prev { order: 1; }
+.wa[data-day-view] .wa-week { order: 2; flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+.wa[data-day-view] .wa-today { order: 3; }
+.wa[data-day-view] .wa-next { order: 4; }
+.wa[data-day-view] .wa-bar { gap: var(--space-1) var(--gap-control); }
+.wa[data-day-view] .wa-filter { order: 5; flex: 1 0 100%; margin-inline-start: 0; }
+.wa[data-day-view] .wa-filter .segmented { display: grid; inline-size: 100%; }
+
+.wa-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gap-tight); box-sizing: border-box; padding: var(--space-2) var(--inset); border-block-end: var(--hairline) solid var(--line); }
+.wa-strip .wa-day-btn { display: grid; justify-items: center; align-content: center; gap: 0; min-inline-size: 0; padding: var(--space-1) 0; min-block-size: var(--target-coarse-min); }
+.wa-strip .wa-day-btn[data-selected] { background: var(--ground-selected); }
+.wa-day-btn[data-today] .wa-day-name, .wa-day-btn[data-today] .wa-day-num { color: var(--accent-strong); }
+
+.wa-frame { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); min-block-size: 0; }
+.wa-face { display: grid; min-block-size: 0; }
+.wa-scroll { min-block-size: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.wa-scroll::-webkit-scrollbar { display: none; }
+.wa-inner { display: flex; flex-direction: column; box-sizing: border-box; padding-inline: var(--inset); }
+.wa-head { order: -1; position: sticky; inset-block-start: 0; z-index: var(--z-sticky); display: grid; grid-template-columns: var(--wa-gutter) repeat(7, minmax(0, 1fr)); background: var(--surface-0); border-block-end: var(--hairline) solid var(--line); }
+.wa-head-day { display: flex; align-items: baseline; gap: var(--space-2); min-inline-size: 0; padding: var(--space-2); }
+.wa-head-day[data-today] .wa-head-name, .wa-head-day[data-today] .wa-head-num { color: var(--accent-strong); }
+.wa-grid { position: relative; display: grid; grid-template-columns: var(--wa-gutter) repeat(var(--wa-cols), minmax(0, 1fr)); padding-block: var(--space-3); min-inline-size: 0; }
+.wa-gutter { position: relative; grid-column: 1; grid-row: 1; min-inline-size: 0; }
+.wa-hour-label { display: block; block-size: var(--wa-hour); padding-inline-end: var(--space-2); text-align: end; position: relative; inset-block-start: -0.5lh; }
+.wa-now-label { position: absolute; inset-inline-end: var(--space-1); inset-block-start: calc(var(--s) / 60 * var(--wa-hour)); translate: 0 -50%; z-index: var(--z-raised); padding-inline: var(--space-1); background: var(--surface-0); color: var(--accent-strong); }
+.wa-hours { grid-column: 2 / -1; grid-row: 1; display: grid; grid-auto-rows: var(--wa-hour); border-block-end: var(--hairline) solid var(--line); pointer-events: none; }
+.wa-hour-line { border-block-start: var(--hairline) solid var(--line); }
+.wa-col { position: relative; grid-row: 1; grid-column: calc(var(--ci) + 2); min-inline-size: 0; border-inline-start: var(--hairline) solid var(--line); }
+.wa-event { container: wae / inline-size; position: absolute; box-sizing: border-box; display: grid; align-content: start; justify-items: start; gap: 0; min-inline-size: 0; overflow: hidden; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); color: var(--ink); text-align: start; cursor: pointer; font: inherit; transition: background-color var(--dur-hover) var(--ease);
+  inset-block-start: calc(var(--s) / 60 * var(--wa-hour) + var(--space-1) / 2); block-size: calc(var(--d) / 60 * var(--wa-hour) - var(--space-1));
+  inset-inline-start: calc(var(--col) / var(--cols) * 100% + var(--space-1) / 2); inline-size: calc(100% / var(--cols) - var(--space-1)); }
+@media (hover: hover) { .wa-event:hover { background: var(--ground-hover); } }
+.wa-event:active { background: var(--ground-press); transition: none; }
+.wa-event:focus-visible { background: var(--ground-focus); outline: var(--focus-width) solid var(--focus); outline-offset: calc(-1 * var(--focus-width)); transition: none; }
+.wa-event-title, .wa-event-time { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A block one hour long has room for two tight lines. A shorter one is the title alone, vertically centred in its box. */
+.wa-event[data-short] { align-content: center; padding-block: 0; }
+/* A block one hour long or more holds the title, then one row: the time at the start and the faces at the end. The faces show only where
+   the row is wide enough for the time and all of them (one step per count of faces, measured on the block's content box), so a narrow
+   lane keeps the time whole. */
+.wa-event-row { display: flex; align-items: center; justify-content: space-between; inline-size: 100%; min-inline-size: 0; }
+.wa-event-row .wa-event-time { flex: 1; min-inline-size: 0; }
+.wa-faces { display: none; flex: none; margin-inline-start: var(--space-1); }
+.wa-faces .avatar { outline: var(--focus-width) solid var(--host); }
+.wa-faces .avatar + .avatar { margin-inline-start: calc(-1 * var(--space-1)); }
+@container wae (min-width: 7.5rem) { .wa-event[data-faces="1"] .wa-faces { display: flex; } }
+@container wae (min-width: 8.5rem) { .wa-event[data-faces="2"] .wa-faces { display: flex; } }
+@container wae (min-width: 10rem) { .wa-event[data-faces="3"] .wa-faces { display: flex; } }
+.wa-ghost { pointer-events: none; background: var(--surface-2); }
+.wa-now { position: absolute; inset-inline: 0; inset-block-start: calc(var(--s) / 60 * var(--wa-hour)); block-size: var(--focus-width); margin-block-start: calc(var(--focus-width) / -2); background: var(--accent); z-index: var(--z-raised); pointer-events: none; }
+.wa-empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.wa-empty .result-face { min-block-size: 0; background: var(--surface-0); border-radius: var(--radius-md); }
+@media (pointer: coarse) { .rd-tools .icon-btn, .wa-bar .icon-btn { min-inline-size: var(--target-coarse-min); } }
+
+/* The next-actions list on a page of its own (Klanten): its one column may not grow past the page, so a long name and its state word
+   shrink the meta, not the row (D-260). Inside a ListContext the wrapper already does this. */
+.nx { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,9 @@
+/* Screen F, "Inloggen": the auth screens as framed previews (D-271). Each frame lays the real AuthLayout out inside itself (contained).
+   The two layouts take a row each at their real width; the notice, the code and the success share a row at a phone-like width. */
+.gx-auth { display: grid; gap: var(--space-8); padding-block-end: var(--space-8); }
+.gx-auth-grid { display: grid; gap: var(--space-6); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gx-auth-item { display: grid; gap: var(--space-2); min-inline-size: 0; }
+.gx-auth-item[data-wide] { grid-column: 1 / -1; }
+.gx-auth-frame { position: relative; block-size: 38rem; border: var(--hairline) solid var(--line); border-radius: var(--radius-md); overflow: hidden; container-type: size; }
+.gx-auth-item[data-wide] .gx-auth-frame { block-size: 52rem; }
+@media (max-width: 80rem) { .gx-auth-grid { grid-template-columns: minmax(0, 1fr); } }

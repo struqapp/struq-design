@@ -1,0 +1,20 @@
+{
+  "$comment": "The gallery's eight screens for the kit's canon-proof and canon-touch specs (scripts/proof.mjs points CANON_ROUTES_FILE here). Each screen declares the fixtures it renders (D-223); Instellingen has no stale or no-reading state, because it holds nothing that is polled or measured. Inbox, Klanten and Agenda (D-269) hold no polled figures either.",
+  "routes": [
+    { "name": "Overzicht", "path": "/", "applies": ["normal", "stress", "empty", "loading", "stale", "unreachable", "unauthorised", "rejected", "no-reading"] },
+    { "name": "Inbox", "path": "/inbox", "applies": ["normal", "stress", "empty", "loading", "unreachable", "unauthorised", "rejected"] },
+    { "name": "Klanten", "path": "/klanten", "applies": ["normal", "stress", "empty", "loading", "unreachable", "unauthorised", "rejected"] },
+    { "name": "Agenda", "path": "/agenda", "applies": ["normal", "stress", "empty", "loading", "unreachable", "unauthorised", "rejected"] },
+    { "name": "Omzet", "path": "/omzet", "applies": ["normal", "stress", "empty", "loading", "stale", "unreachable", "unauthorised", "rejected", "no-reading"] },
+    { "name": "Gesprek", "path": "/gesprek", "applies": ["normal", "stress", "empty", "loading", "unreachable"], "split": {"storageKey": "gx-split-chat", "hide": "Chat verbergen", "show": "Chat tonen"} },
+    { "name": "Instellingen", "path": "/instellingen", "applies": ["normal", "stress", "empty", "loading", "unreachable", "unauthorised", "rejected"] },
+    { "name": "Inloggen", "path": "/inloggen", "applies": ["normal", "loading", "unreachable", "unauthorised", "rejected"] },
+    { "name": "Componenten", "path": "/componenten", "applies": ["normal", "stress", "empty", "loading", "stale", "unreachable", "unauthorised", "rejected", "no-reading"] }
+  ],
+  "touch": {
+    "headerPaths": ["/", "/inbox", "/klanten", "/agenda", "/omzet", "/instellingen", "/componenten"],
+    "morePlace": { "label": "Componenten", "url": "/componenten" },
+    "settings": { "path": "/instellingen", "tab": "Voorkeuren", "themeLabel": "Thema", "densityLabel": "Dichtheid" },
+    "rows": { "path": "/instellingen", "deleted": "Paneel verwijderd", "archived": "Paneel gearchiveerd", "holdLabel": "Alle panelen verwijderen", "holdDone": "Alle panelen verwijderd" }
+  }
+}

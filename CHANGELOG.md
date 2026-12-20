@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+A second skill ships beside the Struq skill: the Struq UI skill, for app and dashboard screens.
+
+- `skills/struq-ui/`: calm, consistent app UI on the web, the desktop, React Native, SwiftUI and Compose. Exact
+  tokens, motion and copy rules, a starter kit of React components, a scaffold that runs on day one, the sign-in
+  screens and the reveal into the dashboard, and `canon-check.mjs` plus a Playwright proof as gates.
+- It is its own npm package, `@struq/ui`, built from `packages/ui/`: `npx @struq/ui@latest` installs it into the
+  same tools as the Struq skill, and `remove` takes it out again. `@struq/skill` is unchanged and ships only
+  `skills/struq`.
+- `examples/struq-ui-gallery/` is the kit's own gallery, every screen in both themes. It is not shipped.
+
 ## 0.6.0 (2026-11-26)
 
 The skill shows instead of tells: finished reference builds to copy, and every site ships complete. Blocks and canon come from Struq main d0df7a45.

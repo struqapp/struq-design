@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@import "@kit/generated/tokens.css";
+@import "@struq/icons/icons.css";
+@import "@struq/icons/states.css";
+@import "@kit/icons.css";
+@import "@kit/components/kit.css";
+@import "./fonts.css";
+
+/* The webfont first, then its metric-matched local fallback (src/fonts.css), so the line boxes and text widths agree (D-094). */
+:root {
+  --font-ui: "Onest Variable", "Onest Fallback", "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono Fallback", "JetBrains Mono", ui-monospace, monospace;
+}
+
+html { background: var(--surface-floor); color: var(--ink); font: var(--text-body-weight) var(--text-body-size) / var(--text-body-line) var(--font-ui); letter-spacing: var(--text-body-tracking); }
+body { margin: 0; min-block-size: 100dvh; }
+::selection { background: var(--selection-bg); color: var(--selection-ink); }
+
+/* ---------- Gallery tools popover ---------- */
+.gx-tools { display: grid; gap: var(--space-3); padding: var(--space-2); inline-size: min(100%, 26rem); }
+.gx-tools-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-control); min-block-size: var(--control-h); }
+.gx-batch { white-space: nowrap; align-self: center; }
+.gx-batch[data-state="stale"] { color: var(--ink); }
+/* The same words move into the page once the header has folded: the header keeps the title and the controls. */
+.gx-batch-line { display: none; margin: 0; }
+.shell:has(.header:not([data-fold="0"])) .gx-batch { display: none; }
+.shell:has(.header:not([data-fold="0"])) .gx-batch-line { display: block; }
+
+/* ---------- Componenten ---------- */
+.gx-components { display: grid; gap: var(--gap-region); max-inline-size: 88rem; }
+.gx-section { display: grid; gap: var(--gap-panel); }
+.gx-section > h2 { margin: 0; }
+.gx-note { margin: 0; max-inline-size: var(--shell-measure-prose); }
+.gx-grid { display: grid; gap: var(--gap-panel); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+.gx-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.gx-case { display: grid; gap: var(--space-2); justify-items: start; min-inline-size: 0; }
+.gx-case > .t-label { color: var(--ink-faint); }
+.gx-panel-fixed { block-size: 32rem; }
+.gx-panel-fit { block-size: auto; }
+/* Two by two figures and a wrapped header take room: the list keeps at least a few rows at a phone width. */
+@container page (max-width: 36rem) { .gx-panel-jobs { block-size: 44rem; } }
+.gx-swatches { display: flex; gap: var(--hairline); }
+.gx-swatch { inline-size: var(--space-12); block-size: var(--space-8); }
+.gx-truncate { inline-size: 18rem; max-inline-size: 100%; }
+.gx-list-row { display: flex; align-items: center; gap: var(--gap-control); inline-size: 100%; }
+
+/* ---------- Screens: a panel keeps one height in every state (D-099) ---------- */
+/* The banner slot overlays the page's top padding instead of reserving a row: a screen that has one keeps a top padding of
+   a banner line plus a small gap at every width, so when it appears nothing moves (D-092 overlay, D-248). One line, cut with
+   an ellipsis; the full text stays in the accessible name and the tooltip. */
+.page { position: relative; --gx-banner-h: var(--space-6); }
+.page:has(.gx-banner) { padding-block-start: max(var(--inset), calc(var(--inset-canvas) / 2), calc(var(--gx-banner-h) + var(--space-3))); }
+.gx-banner { position: absolute; inset-block-start: var(--gap-tight); inset-inline: var(--inset-canvas); block-size: var(--gx-banner-h); display: flex; align-items: center; gap: var(--gap-control); margin: 0; min-inline-size: 0; overflow: hidden; }
+.gx-banner-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* One empty state for a screen that has nothing at all (D-125, D-248): the sections, their tabs and actions give way to it. */
+.gx-screen-empty { display: grid; align-content: center; min-block-size: 50dvh; }
+/* A section has no box, so its height is its heading row, the gap and the cells; a module adds its padding on both sides. */
+.gx-h-band { block-size: calc(var(--control-h) + var(--gap-control) + 5rem); }
+@container page (max-width: 28rem) { .gx-h-band { block-size: calc(var(--control-h) + var(--gap-control) + 11rem); } }
+@container page (max-width: 40rem) { .gx-panel-row .t-num { display: none; } }
+.gx-h-chart { block-size: calc(22rem + 2 * var(--inset)); }
+.gx-h-chart-lg { block-size: calc(25rem + 2 * var(--inset)); }
+/* A chart or list module takes its content height and never scrolls (D-099, D-236): the floor is what the module holds
+   (heading line, a control gap, the plot) so a failed or loading face keeps the box of the ready one; real content only
+   ever grows past it. The heatmap plot is 216 tall inside a 12 pad (240), a bars list 200, an alerts queue 236. */
+.gx-h-heat, .gx-h-bars, .gx-h-fit { --gx-head: calc(var(--text-heading-size) * var(--text-heading-line)); --gx-bar: 0px; block-size: auto; }
+.gx-h-heat { min-block-size: calc(2 * var(--inset) + var(--gx-head) + var(--gap-control) + 240px + var(--gx-bar)); }
+.gx-h-bars { min-block-size: calc(2 * var(--inset) + var(--gx-head) + var(--gap-control) + 200px + var(--gx-bar)); }
+.gx-h-fit { min-block-size: calc(2 * var(--inset) + var(--gx-head) + var(--gap-control) + 236px); }
+.gx-has-bar { --gx-bar: calc(var(--gap-control) + var(--control-h-sm)); }
+.gx-h-table { block-size: calc(23rem + 2 * var(--inset)); }
+.gx-h-list { block-size: calc(23rem + 2 * var(--inset)); }
+.gx-fold { overflow: hidden; }
+
+.gx-alert { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--gap-control); inline-size: 100%; min-block-size: var(--row-h); padding: 0 var(--inset); box-sizing: border-box; }
+/* The decision queue (D-218): the current item carries its verbs inline, outside the panel action limits. */
+.gx-queue { display: grid; grid-template-rows: auto minmax(0, 1fr); block-size: 100%; min-block-size: 0; }
+.gx-current { border-block-end: var(--hairline) solid var(--line); }
+/* Three equal secondary buttons in one grid: one line where there is room, a clean wrap where there is not. */
+.gx-verbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 11.5rem)); justify-content: start; gap: var(--gap-control); padding: var(--gap-control) var(--inset); }
+.gx-verbs > .btn { inline-size: 100%; }
+.gx-alert-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gx-alert-host { min-inline-size: 6ch; }
+.gx-alert-time { min-inline-size: 18ch; text-align: end; }
+@container page (max-width: 40rem) { .gx-alert { grid-template-columns: auto minmax(0, 1fr); } .gx-alert-host, .gx-alert-time { display: none; } }
+.gx-deploy { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--gap-control); align-items: center; min-block-size: var(--row-h); padding: 0 var(--inset); border-block-start: var(--hairline) solid var(--line); }
+
+.gx-account { display: grid; grid-template-columns: auto minmax(0, 1fr) 6rem 7rem 8rem; align-items: center; gap: var(--gap-control); inline-size: 100%; min-block-size: var(--row-h); padding: 0 var(--inset); box-sizing: border-box; }
+.gx-account-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gx-account-change { text-align: end; }
+.gx-account-change[data-neg] { color: var(--danger); }
+@container page (max-width: 44rem) { .gx-account { grid-template-columns: auto minmax(0, 1fr) 7rem; } .gx-account-plan, .gx-account-meter { display: none; } }
+
+/* ---------- Instellingen ---------- */
+.gx-panel-row { display: flex; align-items: center; gap: var(--gap-control); inline-size: 100%; min-block-size: var(--row-h); padding: var(--space-2) var(--inset) var(--space-2) 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: 0; box-sizing: border-box; }
+.gx-panel-row:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: calc(-1 * var(--focus-width)); }
+.gx-panel-row-text { display: grid; flex: 1; min-inline-size: 0; }
+.gx-panel-row .t-num { white-space: nowrap; }
+.gx-panel-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gx-wizard { block-size: min(36rem, calc(100dvh - var(--shell-header) - var(--inset-canvas) * 2)); min-block-size: 24rem; border-radius: var(--radius-md); overflow: hidden; }
+.gx-prefs { display: grid; align-content: start; max-inline-size: var(--shell-column); min-inline-size: 0; }
+.gx-summary { display: grid; gap: var(--space-3); margin: 0; }
+.gx-summary > div { display: grid; gap: var(--space-1); }
+.gx-summary dd { margin: 0; }
+.gx-step-error { margin: 0; color: var(--danger); }
+.gx-danger-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-control); padding: var(--space-3) 0; }
+
+/* ---------- Gesprek: a document in a reading column (D-225, D-230) ---------- */
+.gx-doc { display: grid; gap: var(--gap-canvas); align-content: start; max-inline-size: var(--shell-column); inline-size: 100%; min-inline-size: 0; }
+/* With the pane open the document starts beside the thread; with it hidden the column centres on the canvas. */
+.stage:not([data-pane="open"]) .gx-doc { margin-inline: auto; }
+/* The token module says it once: the title, the bar and the legend, which names every segment with its figure (D-248).
+   The limit chip, its caption and the remainder text stay in the accessible name only. */
+

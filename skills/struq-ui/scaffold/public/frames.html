@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Formaten</title>
+    <!--
+      The frame page: the app's current route in same-origin iframes at 360 x 740, 768 x 1024, 1280 x 800 and 1920 x 1080, scaled to
+      fit, so nobody resizes a window to see a width. Open it in your own browser tab on the app's origin:
+
+        /frames.html?path=/overzicht            the route (a query is allowed: /taak?open=t3)
+        /frames.html?path=/&state=stress        a fixture (?state= of the app)
+        /frames.html?path=/&theme=dark          light, dark or system (default: what the app has)
+        /frames.html?path=/&size=1280           one size at the largest scale that fits; leave out for all four in one row
+
+      A frame is a real viewport: container queries, the shell and the scroll behave as at that width. The theme is set on each
+      frame's <html> after it loads and never stored. This file is copied into every created app (public/), is served in
+      development and in a build, and knows nothing about the app: delete it when the app ships.
+    -->
+    <style>
+      /* System colours only: the page follows the browser's scheme and has no palette of its own. */
+      :root { color-scheme: light dark; --bg: color-mix(in srgb, CanvasText 8%, Canvas); --ink: CanvasText; --muted: GrayText; --bar: Canvas; --line: color-mix(in srgb, CanvasText 22%, Canvas); --pick: CanvasText; --pick-ink: Canvas; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.4 system-ui, sans-serif; }
+      form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; background: var(--bar); border-bottom: 1px solid var(--line); }
+      label.path { display: flex; align-items: center; gap: 8px; flex: 1 1 18rem; min-width: 12rem; }
+      input[type="text"], select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; min-width: 0; }
+      input[type="text"] { flex: 1; }
+      .group { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+      .group button { font: inherit; color: inherit; background: transparent; border: 0; border-inline-start: 1px solid var(--line); padding: 4px 10px; cursor: pointer; }
+      .group button:first-child { border-inline-start: 0; }
+      .group button[aria-pressed="true"] { background: var(--pick); color: var(--pick-ink); }
+      a { color: var(--muted); }
+      main { display: flex; align-items: flex-start; gap: 16px; padding: 16px; }
+      figure { margin: 0; flex: none; }
+      figcaption { margin-block-end: 6px; color: var(--muted); white-space: nowrap; }
+      .box { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: Canvas; }
+      iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; background: Canvas; }
+    </style>
+  </head>
+  <body>
+    <form id="bar" autocomplete="off">
+      <label class="path">Route <input type="text" id="path" spellcheck="false" /></label>
+      <label>Staat <select id="state"></select></label>
+      <span class="group" id="theme" role="group" aria-label="Thema"></span>
+      <span class="group" id="size" role="group" aria-label="Formaat"></span>
+      <a id="open" target="_blank" rel="noopener">Open in een tabblad</a>
+    </form>
+    <main id="frames"></main>
+    <script>
+      (() => {
+        const SIZES = [
+          { w: 360, h: 740 },
+          { w: 768, h: 1024 },
+          { w: 1280, h: 800 },
+          { w: 1920, h: 1080 },
+        ];
+        const STATES = ["", "normal", "stress", "empty", "loading", "stale", "unreachable", "unauthorised", "rejected", "no-reading"];
+        const THEMES = [["", "Systeem"], ["light", "Licht"], ["dark", "Donker"]];
+        const GAP = 16;
+        const PAD = 16;
+
+        const q = new URLSearchParams(location.search);
+        const view = { path: q.get("path") || "/", state: q.get("state") || "", theme: q.get("theme") || "", size: q.get("size") || "all" };
+
+        const $ = (id) => document.getElementById(id);
+        const frames = $("frames");
+
+        const src = () => {
+          const url = new URL(view.path, location.origin);
+          if (view.state) url.searchParams.set("state", view.state);
+          return url.pathname + url.search + url.hash;
+        };
+        const applyTheme = (frame) => {
+          try {
+            const root = frame.contentDocument.documentElement;
+            if (view.theme) root.setAttribute("data-theme", view.theme);
+            else root.removeAttribute("data-theme");
+          } catch {
+            /* a frame on another origin: leave it */
+          }
+        };
+        const remember = () => {
+          const next = new URLSearchParams();
+          next.set("path", view.path);
+          if (view.state) next.set("state", view.state);
+          if (view.theme) next.set("theme", view.theme);
+          if (view.size !== "all") next.set("size", view.size);
+          history.replaceState(null, "", `${location.pathname}?${next}`);
+          $("open").href = src();
+        };
+
+        // The scale: one common factor so the four sizes keep their proportions; a single size takes the largest that fits the width.
+        const shown = () => (view.size === "all" ? SIZES : SIZES.filter((s) => String(s.w) === view.size));
+        const scaleFor = (list) => {
+          const room = document.documentElement.clientWidth - PAD * 2 - GAP * (list.length - 1);
+          return Math.min(1, room / list.reduce((n, s) => n + s.w, 0));
+        };
+        const layout = () => {
+          const list = shown();
+          const k = scaleFor(list);
+          list.forEach((s, i) => {
+            const fig = frames.children[i];
+            const box = fig.querySelector(".box");
+            box.style.inlineSize = `${Math.floor(s.w * k)}px`;
+            box.style.blockSize = `${Math.floor(s.h * k)}px`;
+            fig.querySelector("iframe").style.transform = `scale(${k})`;
+            fig.querySelector("figcaption").textContent = `${s.w} x ${s.h}, schaal ${Math.round(k * 100)}%`;
+          });
+        };
+        const build = () => {
+          frames.replaceChildren(
+            ...shown().map((s) => {
+              const fig = document.createElement("figure");
+              const cap = document.createElement("figcaption");
+              const box = document.createElement("div");
+              box.className = "box";
+              const frame = document.createElement("iframe");
+              frame.width = s.w;
+              frame.height = s.h;
+              frame.title = `${s.w} x ${s.h}`;
+              frame.src = src();
+              frame.addEventListener("load", () => applyTheme(frame));
+              box.append(frame);
+              fig.append(cap, box);
+              return fig;
+            }),
+          );
+          layout();
+          remember();
+        };
+
+        const group = (host, items, get, set) => {
+          const draw = () => {
+            host.replaceChildren(
+              ...items.map(([value, label]) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.textContent = label;
+                b.setAttribute("aria-pressed", String(get() === value));
+                b.addEventListener("click", () => {
+                  set(value);
+                  draw();
+                });
+                return b;
+              }),
+            );
+          };
+          draw();
+        };
+
+        $("path").value = view.path;
+        $("state").replaceChildren(...STATES.map((s) => Object.assign(document.createElement("option"), { value: s, textContent: s || "huidige staat" })));
+        $("state").value = view.state;
+        $("bar").addEventListener("submit", (e) => {
+          e.preventDefault();
+          view.path = $("path").value.trim() || "/";
+          build();
+        });
+        $("state").addEventListener("change", () => {
+          view.state = $("state").value;
+          build();
+        });
+        group($("theme"), THEMES, () => view.theme, (v) => {
+          view.theme = v;
+          frames.querySelectorAll("iframe").forEach(applyTheme);
+          remember();
+        });
+        group($("size"), [["all", "Alle"], ...SIZES.map((s) => [String(s.w), String(s.w)])], () => view.size, (v) => {
+          view.size = v;
+          build();
+        });
+        window.addEventListener("resize", layout);
+        build();
+      })();
+    </script>
+  </body>
+</html>
