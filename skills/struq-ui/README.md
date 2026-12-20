@@ -14,7 +14,7 @@
 
 <p align="center">
   <img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-2f2f2f">
-  <img alt="Claude Code and Codex" src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex-2f2f2f">
+  <img alt="Claude Code, Cursor, Codex, OpenCode, Gemini CLI, GitHub Copilot and Windsurf" src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20Codex%20%C2%B7%20OpenCode%20%C2%B7%20Gemini%20CLI%20%C2%B7%20Copilot%20%C2%B7%20Windsurf-2f2f2f">
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-React%20%C2%B7%20Tauri%20%C2%B7%20Electron%20%C2%B7%20React%20Native%20%C2%B7%20SwiftUI%20%C2%B7%20Compose-2f2f2f">
 </p>
 
