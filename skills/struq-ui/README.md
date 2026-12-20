@@ -146,10 +146,10 @@ The skill learnt its back office patterns from a working CRM: a band of figures 
 ## Install
 
 ```bash
-npx @struq/skill@latest struq-ui
+npx @struq/ui@latest
 ```
 
-That copies the skill into every AI coding tool it finds: Claude Code, Cursor, Codex, OpenCode, Gemini CLI, GitHub Copilot and Windsurf. Add `--claude`, `--codex` and so on for one tool, or `--project` to install into the current project. `npx @struq/skill@latest all` installs it together with the Struq skill for websites.
+That copies the skill into every AI coding tool it finds: Claude Code, Cursor, Codex, OpenCode, Gemini CLI, GitHub Copilot and Windsurf. Add `--claude`, `--codex` and so on for one tool, or `--project` to install into the current project. Run it again to update, or add `remove` to take it out. The Struq skill for websites is its own package: `npx @struq/skill@latest`.
 
 By hand: copy `skills/struq-ui` from [struqapp/struq-design](https://github.com/struqapp/struq-design) to `~/.claude/skills/struq-ui` (Claude Code) or `~/.agents/skills/struq-ui` (Codex).
 

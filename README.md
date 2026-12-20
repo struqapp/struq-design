@@ -239,10 +239,10 @@ npm install @struq/icons
 The Struq skill directs websites. Its sibling, the Struq UI skill, builds the app screens behind them: dashboards, lists, settings, sign-in and everything a back office needs, on the web, the desktop and the phone. It carries exact values for every token, a starter kit of React components, native tokens for React Native, SwiftUI and Compose, and two gates that fail the build when a screen breaks the rules.
 
 ```bash
-npx @struq/skill@latest struq-ui
+npx @struq/ui@latest
 ```
 
-Use `all` to install both skills at once. Then ask your agent for a screen as you normally would. [What it covers, with screenshots and loops](skills/struq-ui/README.md).
+It is its own package, so it installs and updates on its own. Then ask your agent for a screen as you normally would. [What it covers, with screenshots and loops](skills/struq-ui/README.md).
 
 <br>
 
@@ -272,13 +272,11 @@ In Codex the command is `$struq`. As a Claude Code plugin it is `/struq:struq`. 
 npx @struq/skill@latest --claude
 npx @struq/skill@latest --project
 
-# the Struq UI skill for app screens, or both skills
-npx @struq/skill@latest struq-ui
-npx @struq/skill@latest all
-
 # update by running it again, or take it out
 npx @struq/skill@latest remove
-npx @struq/skill@latest remove struq-ui
+
+# the Struq UI skill for app screens is its own package, with the same options
+npx @struq/ui@latest
 
 # with the open skills CLI, which knows 70+ agents
 npx skills add struqapp/struq-design -g

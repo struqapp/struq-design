@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// npx @struq/skill@latest: copies the Struq skills into every AI coding tool found on this machine.
+// npx @struq/skill@latest: copies the Struq skill into every AI coding tool found on this machine.
 // No dependencies, no prompts (an agent can run it unattended), and nothing is fetched beyond
-// this package: the skills ship inside it, in skills/struq (websites) and skills/struq-ui (app UI).
+// this package: the skill ships inside it, in skills/struq.
 
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -9,18 +9,9 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SOURCE = join(PACKAGE_ROOT, 'skills', 'struq');
 const { version } = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
-
-// The skills this package carries. A bare run installs struq, as it always has; name struq-ui or all for more.
-const SKILLS = {
-  struq: { label: 'Struq skill', what: 'websites' },
-  'struq-ui': { label: 'Struq UI skill', what: 'app and dashboard screens' },
-};
-const ALIASES = { ui: 'struq-ui' };
-const source = (name) => join(PACKAGE_ROOT, 'skills', name);
-/** How to start a skill in a tool: the struq examples, with the skill's own name and subject. */
-const useFor = (tool, name) =>
-  name === 'struq' ? tool.use : tool.use.replace('struq', name).replace('<brief>', '<screen>');
+const NAME = 'struq';
 
 // Where each tool reads skills, matching the open skills CLI (github.com/vercel-labs/skills,
 // docs/agents.md). `home` is the folder whose presence means the tool is installed.
@@ -34,22 +25,20 @@ const TOOLS = [
   { flag: 'windsurf', label: 'Windsurf', home: '.codeium/windsurf', global: '.codeium/windsurf/skills', project: '.windsurf/skills', use: 'ask for the struq skill by name' },
 ];
 
-const HELP = `Struq skills ${version}: websites at the level of a design studio, and calm app UI, built by your own AI.
+const HELP = `Struq skill ${version}: websites at the level of a design studio, built by your own AI.
 
 Usage
-  npx @struq/skill@latest              install the Struq skill for every AI tool found on this machine
-  npx @struq/skill@latest struq-ui     install the Struq UI skill for app and dashboard screens instead
-  npx @struq/skill@latest all          install both
+  npx @struq/skill@latest              install for every AI tool found on this machine
   npx @struq/skill@latest --claude     only for one tool: ${TOOLS.map((t) => `--${t.flag}`).join(', ')}
   npx @struq/skill@latest --project    into this project instead of your home folder
-  npx @struq/skill@latest remove       remove a skill again (takes the same names and flags)
+  npx @struq/skill@latest remove       remove the skill again (takes the same flags)
   npx @struq/skill@latest --help       show this
 
 Run it again at any time to update. More: https://struq.app/skill
 `;
 
 function parse(argv) {
-  const options = { command: 'install', project: false, only: [], skills: [] };
+  const options = { command: 'install', project: false, only: [] };
   for (const arg of argv) {
     if (arg === 'remove' || arg === 'uninstall') options.command = 'remove';
     else if (arg === 'install' || arg === 'add') options.command = 'install';
@@ -57,21 +46,17 @@ function parse(argv) {
     else if (arg === '--version' || arg === '-v') options.command = 'version';
     else if (arg === '--project' || arg === '-p') options.project = true;
     else if (arg === '--global' || arg === '-g') options.project = false;
-    else if (arg === 'all') options.skills.push(...Object.keys(SKILLS));
-    else if (SKILLS[arg] || ALIASES[arg]) options.skills.push(ALIASES[arg] ?? arg);
     else {
       const tool = TOOLS.find((t) => arg === `--${t.flag}`);
       if (!tool) throw new Error(`Unknown option "${arg}". Run npx @struq/skill@latest --help.`);
       options.only.push(tool);
     }
   }
-  if (!options.skills.length) options.skills.push('struq');
-  options.skills = [...new Set(options.skills)];
   return options;
 }
 
-/** The tools to install for, each with the folder its copy of each skill goes to. Two tools can share one folder. */
-function targets({ project, only, skills }) {
+/** The tools to install for, each with the folder its copy goes to. Two tools can share one folder. */
+function targets({ project, only }) {
   const home = homedir();
   const base = project ? process.cwd() : home;
   let picked = only.length ? only : TOOLS.filter((t) => existsSync(join(home, t.home)));
@@ -79,10 +64,7 @@ function targets({ project, only, skills }) {
   // skill's own docs point at, so that is where a first install goes.
   const guessed = !picked.length;
   if (guessed) picked = [TOOLS[0]];
-  const list = skills.flatMap((name) =>
-    picked.map((tool) => ({ tool, name, dir: join(base, project ? tool.project : tool.global, name) })),
-  );
-  return { guessed, list };
+  return { guessed, list: picked.map((tool) => ({ tool, dir: join(base, project ? tool.project : tool.global, NAME) })) };
 }
 
 const shown = (path) => {
@@ -114,7 +96,7 @@ function run(argv) {
   const done = new Set();
   const lines = [];
 
-  for (const { tool, name, dir } of list) {
+  for (const { tool, dir } of list) {
     if (options.command === 'remove') {
       const removed = done.has(dir) || clear(dir);
       done.add(dir);
@@ -124,19 +106,18 @@ function run(argv) {
     if (!done.has(dir)) {
       clear(dir);
       mkdirSync(dirname(dir), { recursive: true });
-      cpSync(source(name), dir, { recursive: true });
+      cpSync(SOURCE, dir, { recursive: true });
       done.add(dir);
     }
     lines.push(`  ✓ ${tool.label.padEnd(15)}${shown(dir)}`);
   }
 
-  const names = options.skills.map((name) => SKILLS[name].label);
-  const out = [`${names.join(' and ')} ${version}`, '', ...lines, ''];
+  const out = [`Struq skill ${version}`, '', ...lines, ''];
   if (options.command === 'install') {
     if (guessed) out.push('No AI tool found, so it went to Claude Code. Use --cursor, --codex and so on for another tool.', '');
     out.push('Restart your AI tool, then start with:');
-    for (const { tool, name } of new Map(list.map((entry) => [`${entry.tool.label} ${entry.name}`, entry])).values()) {
-      out.push(`  ${tool.label.padEnd(15)}${useFor(tool, name)}`);
+    for (const tool of new Map(list.map(({ tool }) => [tool.label, tool])).values()) {
+      out.push(`  ${tool.label.padEnd(15)}${tool.use}`);
     }
     out.push('', 'Run this again at any time to update. More: https://struq.app/skill');
   }

@@ -22,9 +22,10 @@ agent and model, what came out, and where it went wrong. That is what moves the 
 | `skills/struq/canon/` | Palettes, type pairings and the photo packs. Also refreshed from Struq at every release. |
 | `skills/struq/scripts/` | The Node scripts your agent runs: `blocks.mjs`, `canon.mjs`, `images.mjs`, `check.mjs`, `look.mjs`, `log.mjs` and their helpers. |
 | `skills/struq/references/` | The craft, the film grammar, the tells and the stack notes the skill reads while it works. |
-| `skills/struq-ui/` | The Struq UI skill for app and dashboard screens: rules, the starter kit, the scaffold and its decision log. `npx @struq/skill@latest struq-ui` installs it. |
+| `skills/struq-ui/` | The Struq UI skill for app and dashboard screens: rules, the starter kit, the scaffold and its decision log. Its own npm package, `@struq/ui`. |
 | `examples/struq-ui-gallery/` | A Vite app built only from the Struq UI kit, with every screen, state and theme. Not shipped. |
 | `cli/struq.mjs` | The zero-dependency installer behind `npx @struq/skill@latest`. |
+| `packages/ui/` | The `@struq/ui` package: the installer behind `npx @struq/ui@latest`, and `pack.mjs`, which copies `skills/struq-ui` in at publish. |
 | `plugin/`, `.claude-plugin/`, `.cursor-plugin/` | The Claude Code and Cursor plugin packaging, built by `npm run release:plugin`. |
 | `test/` | `node --test` suites for the installer, the scripts and the plugin build. |
 | `site/` | A landing page built from one `/struq` prompt, kept as a proof of a real run, with the friction it hit. Not shipped. |

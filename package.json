@@ -1,7 +1,7 @@
 {
   "name": "@struq/skill",
   "version": "0.6.0",
-  "description": "Install the free Struq skills into Claude Code, Cursor, Codex and other AI coding tools: websites at the level of a design studio, and calm app and dashboard UI, built by your own AI.",
+  "description": "Install the free Struq skill into Claude Code, Cursor, Codex and other AI coding tools: websites at the level of a design studio, built by your own AI.",
   "license": "MIT",
   "author": "Struq (https://struq.app)",
   "homepage": "https://struq.app/skill",
@@ -19,9 +19,6 @@
     "web-design",
     "gsap",
     "awwwards",
-    "dashboard",
-    "design-system",
-    "react-native",
     "struq"
   ],
   "type": "module",
@@ -30,7 +27,7 @@
   },
   "files": [
     "cli",
-    "skills",
+    "skills/struq",
     "README.md",
     "LICENSE"
   ],
@@ -38,7 +35,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test test/install.test.mjs test/check.test.mjs test/packs.test.mjs test/tokens.test.mjs test/blocks.test.mjs test/gate.test.mjs test/arc.test.mjs test/plugin.test.mjs test/draw.test.mjs test/look.test.mjs test/log.test.mjs",
+    "test": "node --test test/install.test.mjs test/ui-install.test.mjs test/check.test.mjs test/packs.test.mjs test/tokens.test.mjs test/blocks.test.mjs test/gate.test.mjs test/arc.test.mjs test/plugin.test.mjs test/draw.test.mjs test/look.test.mjs test/log.test.mjs",
     "release:blocks": "node scripts/release-blocks.mjs",
     "release:plugin": "node scripts/build-plugin.mjs",
     "prepack": "node scripts/readme-urls.mjs pack",
