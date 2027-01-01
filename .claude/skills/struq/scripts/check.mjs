@@ -21,6 +21,7 @@ import { filmCheck, planCheck } from "./film-check.mjs";
 import { checkHand } from "./hand.mjs";
 import { hasApproval } from "./gate.mjs";
 import { sourceStamp } from "./stamp.mjs";
+import { isCream, lightness } from "./tokens.mjs";
 
 const CANON = JSON.parse(readFileSync(new URL("../canon/canon.json", import.meta.url), "utf8"));
 const CATALOG = JSON.parse(readFileSync(new URL("../blocks/catalog.json", import.meta.url), "utf8")).blocks;
@@ -636,6 +637,20 @@ function namedInBrief(name) {
       h = (h * 60 + 360) % 360;
       if (h >= 220 && h <= 320) cool.push(`${f.rel}: #${m[1]} (hue ${Math.round(h)})`);
     }
+  }
+  // Ground (SKILL.md step 2).
+  {
+    const S = /--surface-0\s*:\s*(#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|oklch\([^)]*\))/i;
+    const ground = (own.filter((f) => f.rel.endsWith(".css")).map((f) => f.text).join("\n").match(S) ?? css.match(S))?.[1];
+    const gl = plan.match(/^Ground:\s*(.*)$/mi)?.[1] ?? "";
+    const pl = plan.match(/^Palette:\s*(.*)$/mi)?.[1] ?? "";
+    const warm = /\b(?:bak(?:ery|eries|ers?|erij)|bread|brood|sourdough|padaria|p[aã]o|boulangerie|p[aâ]tisserie|pastr(?:y|ies)|caf[eé]s?|coffee|koffie|roast(?:er|ery)|restaurants?|bistro|food|wine|wijn|brew(?:ery|pub)|beer|bier|cheese|kaas|chocolat\w*|tea|deli|ceramics?|pottery|florist|hotel)(?!\w)/i.test(BRIEF) || /\bwarm\b|earthy|firelit/i.test(pl);
+    if (ground && lightness(ground) < 0.5) {
+      if (/^dark\b.*\bbecause\s+\S+\s+\S+/i.test(gl)) add(G, "PASS", "Dark ground, with its reason");
+      else add(G, "WARN", `Dark ground (${ground}): a house look. Go light, or write "Ground: dark because <the client's reason>".`);
+    } else if (ground && isCream(ground) && warm && !/\(brand\)/i.test(pl + gl)) {
+      add(G, "WARN", `Cream ground (${ground}) on a warm brief: the reflex. Pick a non-cream light palette, or mark the client's own colour (brand).`);
+    } else if (ground) add(G, "PASS", "Ground fits the brief");
   }
   if (cool.length && !coolDeclared) add(G, "FAIL", "Blue or purple in the palette. Pick a canon palette that fits (canon.mjs list), or write \"Cool hue: declared because <the brand's own colour>\" in STRUQ.md.", cool);
   else add(G, "PASS", cool.length ? "Cool hue declared in STRUQ.md" : "Palette free of default blue and purple");

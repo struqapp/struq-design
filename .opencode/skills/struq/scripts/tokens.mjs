@@ -97,7 +97,7 @@ export function contrast(a, b) {
 export function lightness(v) {
   const m = String(v).match(/oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)/i);
   if (m) return m[1].endsWith("%") ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
-  const h = String(v).match(/^#([0-9a-f]{6})$/i);
+  const h = String(v).trim().replace(/^#(\w)(\w)(\w)$/, "#$1$1$2$2$3$3").match(/^#([0-9a-f]{6})$/i);
   if (!h) return 0.5;
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16) / 255);
   return (Math.max(r, g, b) + Math.min(r, g, b)) / 2;

@@ -814,3 +814,30 @@ test('the pill check reads button components and deep braces, and the burger and
   const dot = 'export const D = () => <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />;\n';
   assert.ok(!fails(run(fixture({ extra: { 'components/Dot.tsx': dot } })), 'Pills'));
 });
+
+// A-1269: the ground (6 near-black pages, cream on struq/bakery-1).
+const groundCss = (surface) => `/* STRUQ TOKENS: palette fixture, type fixture. */\n[data-blocks] {\n  --surface-0: ${surface};\n  --ink: #272826;\n}\n`;
+const planA1269 = (lines) => PLAN.replace('Palette: midnight-brass', lines);
+
+test('a dark ground warns when STRUQ.md gives no reason for it, and passes with a Ground line that does (A-1269, 6 near-black pages)', () => {
+  const dark = { 'app/globals.css': groundCss('oklch(0.16 0.012 248)') };
+  assert.ok(warns(run(fixture({ extra: dark })), 'Dark ground'));
+  assert.ok(warns(run(fixture({ extra: { 'app/globals.css': groundCss('#0e0f0d') } })), 'Dark ground'));
+  assert.ok(warns(run(fixture({ extra: { 'app/globals.css': groundCss('#111') } })), 'Dark ground'));
+  assert.ok(warns(run(fixture({ extra: { ...dark, 'STRUQ.md': planA1269('Palette: midnight-brass\nGround: dark') } })), 'Dark ground'));
+  const reason = planA1269('Palette: midnight-brass\nGround: dark because the bar opens at ten at night');
+  assert.ok(!warns(run(fixture({ extra: { ...dark, 'STRUQ.md': reason } })), 'Dark ground'));
+  assert.ok(!warns(run(fixture({ extra: { 'app/globals.css': groundCss('#EEF0EA') } })), 'Dark ground'));
+});
+
+test('a cream ground warns on a warm brief, not on another brief, not as the client\'s own colour (A-1269, struq/bakery-1)', () => {
+  const bakery = planA1269('Brief: a sourdough bakery in Lisbon, in Portuguese\nPalette: frontier-lumen-firelit-flour (warm firelit editorial)');
+  const cream = { 'app/globals.css': groundCss('#f1e8d8') };
+  assert.ok(warns(run(fixture({ extra: { ...cream, 'STRUQ.md': bakery } })), 'Cream ground'));
+  assert.ok(warns(run(fixture({ extra: { ...cream, 'STRUQ.md': planA1269('Brief: een café in Utrecht\nPalette: graphite-ivory (editorial premium)') } })), 'Cream ground'));
+  const devtool = planA1269('Brief: a command-line profiler for backend teams\nPalette: graphite-ivory (editorial premium)');
+  assert.ok(!warns(run(fixture({ extra: { ...cream, 'STRUQ.md': devtool } })), 'Cream ground'));
+  const brand = planA1269('Brief: a sourdough bakery in Lisbon\nPalette: own (brand) the bakery\'s flour paper');
+  assert.ok(!warns(run(fixture({ extra: { ...cream, 'STRUQ.md': brand } })), 'Cream ground'));
+  assert.ok(!warns(run(fixture({ extra: { 'app/globals.css': groundCss('#EEF0EA'), 'STRUQ.md': bakery } })), 'Cream ground'));
+});
