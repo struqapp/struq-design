@@ -746,3 +746,98 @@ test('FINISH warns when the site never imports @struq/icons', () => {
   assert.ok(warns(finish({ 'components/Menu.tsx': null }), 'No @struq/icons import'));
   assert.ok(!warns(finish({ 'components/Menu.tsx': 'import "@struq/icons/icons.css";\n' }), 'No @struq/icons import'));
 });
+
+// A-1269 (the same-brief eval): the pill and the hero metric, two of the places where Struq's pages lost. Each test
+// names the page it answers.
+test('a round menu or icon button fails as a pill without a px- class, and a round avatar does not (A-1269, struq/bakery-1)', () => {
+  const cases = {
+    'components/Menu.tsx': 'export const M = () => <button className="h-11 w-11 rounded-full border">Menu</button>;\n',
+    'components/Icon.tsx': 'export const I = () => <a href="#top" className="size-11 rounded-[999px] border">Top</a>;\n',
+    'app/menu.css': '.menu-btn { height: 44px; border: 1px solid; border-radius: 999px; }\n',
+    'app/icon.css': '.icon-btn { width: 44px; height: 44px; border-radius: 50%; }\n',
+    'components/Inline.tsx': 'export const B = () => <button style={{ borderRadius: 9999 }}>Menu</button>;\n',
+  };
+  for (const [rel, text] of Object.entries(cases)) assert.ok(fails(run(fixture({ extra: { [rel]: text } })), 'Pills'), rel);
+  const avatar = 'export const A = () => <img src="/images/a.jpg" alt="" className="h-11 w-11 rounded-full" />;\n';
+  assert.ok(!fails(run(fixture({ extra: { 'components/Avatar.tsx': avatar } })), 'Pills'));
+  assert.ok(!fails(run(fixture({ extra: { 'app/menu.css': '.menu-btn { height: 44px; border-radius: 2px; }\n' } })), 'Pills'));
+});
+
+test('a hero whose largest text is a number or a stat fails as the hero metric (A-1269, struq/devtool-1)', () => {
+  assert.ok(!fails(run(fixture()), 'Hero metric'));
+  const block = PAGE_OK.replace('lines={["Vis en groente,", "van het seizoen."]}', 'lines={["4.2x", "faster builds"]}');
+  assert.ok(fails(run(fixture({ page: block })), 'Hero metric'));
+  const own = 'export default function Page() {\n  return (\n    <section className="scene-inverse">\n      <p className="text-[14vw] leading-none">98%</p>\n      <h1 className="text-h2">of builds finish under a minute.</h1>\n    </section>\n  );\n}\n';
+  assert.ok(fails(run(fixture({ page: own })), 'Hero metric'));
+  const words = own.replace('<p className="text-[14vw] leading-none">98%</p>', '<p className="text-small">Since 2019</p>');
+  assert.ok(!fails(run(fixture({ page: words })), 'Hero metric'));
+});
+
+// Tess's break pass on PR #37 (A-1326): a prettier-style tag, an arrow before the class, role="button" before the
+// class and a multi-line CSS rule are pills too; a round blob that is no control is not; a stat in a later section is
+// not the hero.
+test('the pill check reads tags and CSS rules across lines, and leaves round shapes that are no control (A-1269, struq/bakery-1)', () => {
+  const cases = {
+    'components/M.tsx': 'export const M = () => (\n  <button\n    type="button"\n    className="size-11 rounded-full border"\n  >\n    Menu\n  </button>\n);\n',
+    'components/Go.tsx': 'export const G = ({ go }) => <button onClick={() => go()} className="size-11 rounded-full">Go</button>;\n',
+    'components/Role.tsx': 'export const R = () => <div role="button" className="size-11 rounded-full">Menu</div>;\n',
+    'app/menu.css': '.menu-btn {\n  width: 44px;\n  border-radius: 50%;\n}\n',
+  };
+  for (const [rel, text] of Object.entries(cases)) assert.ok(fails(run(fixture({ extra: { [rel]: text } })), 'Pills'), rel);
+  const shapes = {
+    'app/blob.css': '.blob {\n  border-radius: 999px;\n}\n',
+    'components/Blob.tsx': 'export const B = () => <div className="rounded-[120px] overflow-hidden" />;\n',
+  };
+  for (const [rel, text] of Object.entries(shapes)) assert.ok(!fails(run(fixture({ extra: { [rel]: text } })), 'Pills'), rel);
+});
+
+test('a stat in a later section is not read as the hero metric (A-1269, struq/devtool-1)', () => {
+  const page = 'export default function Page() {\n  return (\n    <main>\n      <div className="hero">\n        <h1 className="text-display">Builds that finish before the coffee.</h1>\n      </div>\n      <section>\n        <p className="text-6xl">98%</p>\n      </section>\n    </main>\n  );\n}\n';
+  assert.ok(!fails(run(fixture({ page })), 'Hero metric'));
+});
+
+// Tess's break pass on PR #38 (A-1327): the usual React button components, a tag with braces four levels deep, and
+// the hamburger and trigger rules are pills too; a round dot span next to them is not.
+test('the pill check reads button components and deep braces, and the burger and trigger rules (A-1269, struq/bakery-1)', () => {
+  const cases = {
+    'components/B1.tsx': 'export const M = () => <Button className="h-11 w-11 rounded-full">Menu</Button>;\n',
+    'components/B2.tsx': 'export const M = () => <IconButton className="h-11 w-11 rounded-full" />;\n',
+    'components/B3.tsx': 'export const M = () => <motion.button className="h-11 w-11 rounded-full">Menu</motion.button>;\n',
+    'components/B4.tsx': 'export const M = () => <m.button className="h-11 w-11 rounded-full">Menu</m.button>;\n',
+    'components/B5.tsx': 'export const M = () => <NextLink href="/" className="h-11 w-11 rounded-full">Home</NextLink>;\n',
+    'components/B6.tsx': 'export const M = () => <button style={{a: {b: {c: 1}}}} className="rounded-full h-11">Menu</button>;\n',
+    'components/B7.tsx': 'export const M = ({ x, go }) => <button onClick={() => { if (x) { go({a: 1}) } }} className="size-11 rounded-full">Go</button>;\n',
+    'app/burger.css': '.hamburger {\n  border-radius: 50%;\n}\n',
+    'app/trigger.css': '.nav-trigger { border-radius: 999px; }\n',
+  };
+  for (const [rel, text] of Object.entries(cases)) assert.ok(fails(run(fixture({ extra: { [rel]: text } })), 'Pills'), rel);
+  const dot = 'export const D = () => <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />;\n';
+  assert.ok(!fails(run(fixture({ extra: { 'components/Dot.tsx': dot } })), 'Pills'));
+});
+
+// A-1269: the ground (6 near-black pages, cream on struq/bakery-1).
+const groundCss = (surface) => `/* STRUQ TOKENS: palette fixture, type fixture. */\n[data-blocks] {\n  --surface-0: ${surface};\n  --ink: #272826;\n}\n`;
+const planA1269 = (lines) => PLAN.replace('Palette: midnight-brass', lines);
+
+test('a dark ground warns when STRUQ.md gives no reason for it, and passes with a Ground line that does (A-1269, 6 near-black pages)', () => {
+  const dark = { 'app/globals.css': groundCss('oklch(0.16 0.012 248)') };
+  assert.ok(warns(run(fixture({ extra: dark })), 'Dark ground'));
+  assert.ok(warns(run(fixture({ extra: { 'app/globals.css': groundCss('#0e0f0d') } })), 'Dark ground'));
+  assert.ok(warns(run(fixture({ extra: { 'app/globals.css': groundCss('#111') } })), 'Dark ground'));
+  assert.ok(warns(run(fixture({ extra: { ...dark, 'STRUQ.md': planA1269('Palette: midnight-brass\nGround: dark') } })), 'Dark ground'));
+  const reason = planA1269('Palette: midnight-brass\nGround: dark because the bar opens at ten at night');
+  assert.ok(!warns(run(fixture({ extra: { ...dark, 'STRUQ.md': reason } })), 'Dark ground'));
+  assert.ok(!warns(run(fixture({ extra: { 'app/globals.css': groundCss('#EEF0EA') } })), 'Dark ground'));
+});
+
+test('a cream ground warns on a warm brief, not on another brief, not as the client\'s own colour (A-1269, struq/bakery-1)', () => {
+  const bakery = planA1269('Brief: a sourdough bakery in Lisbon, in Portuguese\nPalette: frontier-lumen-firelit-flour (warm firelit editorial)');
+  const cream = { 'app/globals.css': groundCss('#f1e8d8') };
+  assert.ok(warns(run(fixture({ extra: { ...cream, 'STRUQ.md': bakery } })), 'Cream ground'));
+  assert.ok(warns(run(fixture({ extra: { ...cream, 'STRUQ.md': planA1269('Brief: een café in Utrecht\nPalette: graphite-ivory (editorial premium)') } })), 'Cream ground'));
+  const devtool = planA1269('Brief: a command-line profiler for backend teams\nPalette: graphite-ivory (editorial premium)');
+  assert.ok(!warns(run(fixture({ extra: { ...cream, 'STRUQ.md': devtool } })), 'Cream ground'));
+  const brand = planA1269('Brief: a sourdough bakery in Lisbon\nPalette: own (brand) the bakery\'s flour paper');
+  assert.ok(!warns(run(fixture({ extra: { ...cream, 'STRUQ.md': brand } })), 'Cream ground'));
+  assert.ok(!warns(run(fixture({ extra: { 'app/globals.css': groundCss('#EEF0EA'), 'STRUQ.md': bakery } })), 'Cream ground'));
+});

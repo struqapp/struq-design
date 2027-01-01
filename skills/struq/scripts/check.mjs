@@ -21,6 +21,7 @@ import { filmCheck, planCheck } from "./film-check.mjs";
 import { checkHand } from "./hand.mjs";
 import { hasApproval } from "./gate.mjs";
 import { sourceStamp } from "./stamp.mjs";
+import { isCream, lightness } from "./tokens.mjs";
 
 const CANON = JSON.parse(readFileSync(new URL("../canon/canon.json", import.meta.url), "utf8"));
 const CATALOG = JSON.parse(readFileSync(new URL("../blocks/catalog.json", import.meta.url), "utf8")).blocks;
@@ -529,7 +530,52 @@ function namedInBrief(name) {
   tell("Tinted translucent fills and glass", /backdrop-blur|backdrop-filter|\bbg-(accent|white|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|surface-\d)(-\d+)?\/\d+/,
     "an opaque surface step. A flat black scrim over a photo is the only translucent fill.");
   tell("Status badges", /\bbg-(green|red|blue|yellow|emerald|amber|lime|sky)-(50|100|200)\b/, "no pastel status chips; say it in the copy.");
-  tell("Pills", /rounded-full[^"'`]*\bpx-|\bpx-[^"'`]*rounded-full/, "buttons and labels take the site radius (0 to 4px), never a pill.");
+  // A pill: rounded-full with padding, or a fully round (rounded-full, rounded-[NNNpx], radius >= 100px, 50%, 100%)
+  // button-like tag (button, *Button, *.button, a, *Link, role="button") or CSS rule (button, btn, cta, menu, toggle,
+  // burger, trigger), read across lines. A square menu button is a pill; a round avatar, dot or blob is not.
+  // On purpose, a round .menu-panel, .cta-band or avatar Link fails too: a stray FAIL costs less than a missed pill.
+  {
+    const found = hits(/rounded-full[^"'`]*\bpx-|\bpx-[^"'`]*rounded-full/, { scope: own });
+    const ROUND = /\brounded-full\b|\brounded-\[\d{3,}px\]|border-radius:\s*(?:\d{3,}px|(?:50|100)%)|borderRadius:\s*(?:["'`]?\d{3,}(?:px)?\b|["'`](?:50|100)%)/i;
+    const BUTTON_RULE = /button|btn|\bcta|menu|toggle|burger|trigger/i;
+    const BUTTON_TAG = /^button$|Button$|\.button$|^a$|Link$/i;
+    // Comments out, newlines kept, so a commented example is no hit and line numbers stay true.
+    const blank = (t) => t.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " ")).replace(/^[ \t]*\/\/.*$/gm, "");
+    // An opening tag ends at the first > outside quotes and braces, at any depth; one open past 4,000 chars is skipped.
+    function* tags(t) {
+      for (const m of t.matchAll(/<([A-Za-z][\w.]*)\b/g)) {
+        let depth = 0, quote = "";
+        const stop = Math.min(t.length, m.index + 4000);
+        for (let i = m.index + m[0].length; i < stop; i++) {
+          const c = t[i];
+          if (quote) { if (c === quote) quote = ""; continue; }
+          if (c === '"' || c === "'" || c === "`") { if (depth || c !== "'" || /[=\s{(]/.test(t[i - 1])) quote = c; }
+          else if (c === "{") depth++;
+          else if (c === "}") depth = Math.max(0, depth - 1);
+          else if (c === ">" && !depth) { yield { index: m.index, name: m[1], attrs: t.slice(m.index + m[0].length, i), text: t.slice(m.index, i + 1) }; break; }
+          else if (c === "<" && !depth) break;
+        }
+      }
+    }
+    for (const f of own) {
+      const text = blank(f.text);
+      const at = (i, snippet) => `${lineOf(f, i)}  ${snippet.replace(/\s+/g, " ").trim().slice(0, 120)}`;
+      if (f.rel.endsWith(".css")) {
+        for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+          const lead = m[0].length - m[0].trimStart().length;
+          if (BUTTON_RULE.test(m[1]) && ROUND.test(m[2])) found.push(at(m.index + lead, m[0]));
+        }
+        continue;
+      }
+      for (const m of tags(text)) {
+        const buttonLike = BUTTON_TAG.test(m.name) || /\brole=\{?\s*["'`]button["'`]/.test(m.attrs);
+        if (buttonLike && ROUND.test(m.attrs)) found.push(at(m.index, m.text));
+      }
+    }
+    const where = [...new Set(found)];
+    if (where.length) add(G, "FAIL", "Pills: buttons and labels take the site radius (0 to 4px), never a pill, the menu and icon buttons too.", where);
+    else add(G, "PASS", "No pills");
+  }
   tell("Live dots", /animate-(ping|pulse)/, "no pulsing dot, above all not in a pill.");
   tell("Blue and purple utilities", /\b(text|bg|border|fill|stroke|ring|outline|decoration|shadow|accent)-(blue|indigo|violet|purple|fuchsia|sky)-\d/,
     "the palette tokens carry every colour; blue and purple only when the brand is that, declared in STRUQ.md.");
@@ -591,6 +637,20 @@ function namedInBrief(name) {
       h = (h * 60 + 360) % 360;
       if (h >= 220 && h <= 320) cool.push(`${f.rel}: #${m[1]} (hue ${Math.round(h)})`);
     }
+  }
+  // Ground (SKILL.md step 2).
+  {
+    const S = /--surface-0\s*:\s*(#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|oklch\([^)]*\))/i;
+    const ground = (own.filter((f) => f.rel.endsWith(".css")).map((f) => f.text).join("\n").match(S) ?? css.match(S))?.[1];
+    const gl = plan.match(/^Ground:\s*(.*)$/mi)?.[1] ?? "";
+    const pl = plan.match(/^Palette:\s*(.*)$/mi)?.[1] ?? "";
+    const warm = /\b(?:bak(?:ery|eries|ers?|erij)|bread|brood|sourdough|padaria|p[aã]o|boulangerie|p[aâ]tisserie|pastr(?:y|ies)|caf[eé]s?|coffee|koffie|roast(?:er|ery)|restaurants?|bistro|food|wine|wijn|brew(?:ery|pub)|beer|bier|cheese|kaas|chocolat\w*|tea|deli|ceramics?|pottery|florist|hotel)(?!\w)/i.test(BRIEF) || /\bwarm\b|earthy|firelit/i.test(pl);
+    if (ground && lightness(ground) < 0.5) {
+      if (/^dark\b.*\bbecause\s+\S+\s+\S+/i.test(gl)) add(G, "PASS", "Dark ground, with its reason");
+      else add(G, "WARN", `Dark ground (${ground}): a house look. Go light, or write "Ground: dark because <the client's reason>".`);
+    } else if (ground && isCream(ground) && warm && !/\(brand\)/i.test(pl + gl)) {
+      add(G, "WARN", `Cream ground (${ground}) on a warm brief: the reflex. Pick a non-cream light palette, or mark the client's own colour (brand).`);
+    } else if (ground) add(G, "PASS", "Ground fits the brief");
   }
   if (cool.length && !coolDeclared) add(G, "FAIL", "Blue or purple in the palette. Pick a canon palette that fits (canon.mjs list), or write \"Cool hue: declared because <the brand's own colour>\" in STRUQ.md.", cool);
   else add(G, "PASS", cool.length ? "Cool hue declared in STRUQ.md" : "Palette free of default blue and purple");
@@ -843,6 +903,32 @@ const usesKind = (kind) => [...usedBlocks].some((b) => b.startsWith(`${kind}/`))
       if (!vw.length || Math.max(...vw) < 10) add(G, "WARN", "Hand-built hero line under 10vw: display type at poster scale (12 to 20vw) is the default; a quieter line is fine when the scene beside it is the signature.", [heroFile.rel]);
       else add(G, "PASS", "The hand-built hero line runs at poster size");
     }
+  }
+  // The hero-metric template (references/tells.md): a Hero block with a numeric line or title, or a numeric h1 or
+  // display-size number in the section around the h1. The numeric test is the A-1269 grader's (big_number_hero).
+  {
+    const NUMERIC = (t) => /^[\s\d$€£R%+.,:kKmMbBx×]+$/.test(t) && /\d/.test(t);
+    const bigClass = (attrs) => /\b(?:text-display|font-display|text-[5-9]xl)\b/.test(attrs) || [...attrs.matchAll(/text-\[(\d+(?:\.\d+)?)(vw|rem|px)\]/g)].some((m) => Number(m[1]) >= { vw: 6, rem: 3.5, px: 56 }[m[2]]);
+    const metric = [];
+    for (const f of own.filter((x) => !x.rel.endsWith(".css"))) {
+      for (const m of f.text.matchAll(/<(Hero[A-Z]\w*)\b[^>]*?\/?>/gs)) {
+        const props = [...m[0].matchAll(/\b(?:lines|title|headline|heading)=\{?\[?([^}\]]*)/g)].map((p) => p[1]).join(",");
+        const strings = [...props.matchAll(/(["'`])((?:(?!\1).)*)\1/g)].map((q) => q[2]);
+        if (strings.some(NUMERIC)) metric.push(`${lineOf(f, m.index)}  ${m[0].replace(/\s+/g, " ").slice(0, 100)}`);
+      }
+      const at = f.text.search(/<h1\b/);
+      if (at < 0) continue;
+      // The hero runs from the last <section or </section> before the h1 to the first one after it.
+      const from = Math.max(0, f.text.lastIndexOf("<section", at), f.text.lastIndexOf("</section>", at));
+      const ends = [f.text.indexOf("</section>", at), f.text.indexOf("<section", at)].filter((i) => i >= 0);
+      const end = ends.length ? Math.min(...ends) : -1;
+      const slice = f.text.slice(from, end < 0 ? undefined : end);
+      for (const m of slice.matchAll(/<([A-Za-z][\w.]*)\b([^>]*)>\s*([^<{}]+?)\s*<\/\1>/g)) {
+        if (NUMERIC(m[3]) && (m[1] === "h1" || bigClass(m[2]))) metric.push(`${lineOf(f, from + m.index)}  ${m[0].replace(/\s+/g, " ").slice(0, 100)}`);
+      }
+    }
+    if (metric.length) add(G, "FAIL", "Hero metric: the largest text of the first screen is a number or a stat, the hero-metric template (references/tells.md). Lead with the idea in words; a real figure from the brief goes inside a sentence.", metric);
+    else add(G, "PASS", "The hero leads with words, not a number");
   }
   // A brief with no name gets a header with no wordmark (the stand-in rule), so an own <header> passes on its own.
   if (usesKind("headers") || own.some((f) => /data-wordmark/.test(f.text))) add(G, "PASS", "A header with the wordmark");

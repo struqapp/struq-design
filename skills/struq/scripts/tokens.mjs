@@ -63,7 +63,7 @@ export function toHex(c) {
 }
 
 /** sRGB bytes, oklch clamped into gamut first (facets.ts parseColor). */
-function parseBytes(input) {
+export function parseBytes(input) {
   const value = String(input).trim().toLowerCase();
   const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
   if (hex) {
@@ -97,10 +97,18 @@ export function contrast(a, b) {
 export function lightness(v) {
   const m = String(v).match(/oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)/i);
   if (m) return m[1].endsWith("%") ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
-  const h = String(v).match(/^#([0-9a-f]{6})$/i);
+  const h = String(v).trim().replace(/^#(\w)(\w)(\w)$/, "#$1$1$2$2$3$3").match(/^#([0-9a-f]{6})$/i);
   if (!h) return 0.5;
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16) / 255);
   return (Math.max(r, g, b) + Math.min(r, g, b)) / 2;
+}
+
+/** A cream ground, by the A-1269 grader's cream_bg test: HSL lightness over 0.86, red 6 or more above blue, not white. */
+export function isCream(v) {
+  const c = parseBytes(v);
+  if (!c) return false;
+  const l = (Math.max(c.r, c.g, c.b) + Math.min(c.r, c.g, c.b)) / 2 / 255;
+  return l > 0.86 && c.r >= c.b + 6 && !(c.r === 255 && c.g === 255 && c.b === 255);
 }
 
 /* ------------------------------------------------------------------- roles */
