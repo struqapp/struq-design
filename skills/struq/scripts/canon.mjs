@@ -21,7 +21,7 @@ import { projectHand } from "./draw.mjs";
 import { HAND_LENSES } from "./hand.mjs";
 import { refuse, stopRefusal } from "./gate.mjs";
 import { appendLog } from "./log.mjs";
-import { fontHrefs, headFamily, lightness, paletteTokens } from "./tokens.mjs";
+import { fontHrefs, headFamily, isCream, lightness, paletteTokens } from "./tokens.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CANON = JSON.parse(readFileSync(join(here, "..", "canon", "canon.json"), "utf8"));
@@ -85,12 +85,15 @@ export const fontHrefs: string[] = ${JSON.stringify(hrefs, null, 2)};
   return { file, hrefs };
 }
 
+// The ground a palette puts under the page: dark, light, or light and cream (check.mjs warns cream on a warm brief).
+const groundOf = (p) => (lightness(p.colors.background) < 0.5 ? "dark" : isCream(p.colors.background) ? "light, cream" : "light");
+
 const commands = {
   list() {
     // Random order on every call: the first line is never a recommendation.
     console.log(`PALETTES (${CANON.palettes.length}), in random order: id, mood, ground. "kept out" means kept for a brand that asks, never picked unasked.`);
     for (const p of shuffled(CANON.palettes)) {
-      const ground = lightness(p.colors.background) < 0.5 ? "dark" : "light";
+      const ground = groundOf(p);
       console.log(`  ${p.id.padEnd(40)} ${(p.mood ?? "").padEnd(44)} ${ground}${p.autoPick === false ? "  kept out" : ""}`);
     }
     console.log(`\nPAIRINGS (${CANON.pairings.length}), in random order: id, display + body (+ italic accent), display weight`);
@@ -112,7 +115,7 @@ const commands = {
     console.log(`Write "Hand: ${draw.id}" into STRUQ.md. blocks.mjs arc shows the hand's openings and centerpieces.\n`);
     console.log(`LANGUAGES  ${draw.languages.join(", ")}\n`);
     console.log("PALETTES");
-    for (const p of palettes) console.log(`  ${p.id.padEnd(40)} ${(p.mood ?? "").padEnd(44)} ${lightness(p.colors.background) < 0.5 ? "dark" : "light"}`);
+    for (const p of palettes) console.log(`  ${p.id.padEnd(40)} ${(p.mood ?? "").padEnd(44)} ${groundOf(p)}`);
     console.log("\nPAIRINGS");
     for (const t of pairings) {
       const [d, bo, ac] = [t.display, t.body, t.accentItalic].map((s) => (s ? headFamily(s) : null));
