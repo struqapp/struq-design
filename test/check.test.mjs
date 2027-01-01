@@ -746,3 +746,52 @@ test('FINISH warns when the site never imports @struq/icons', () => {
   assert.ok(warns(finish({ 'components/Menu.tsx': null }), 'No @struq/icons import'));
   assert.ok(!warns(finish({ 'components/Menu.tsx': 'import "@struq/icons/icons.css";\n' }), 'No @struq/icons import'));
 });
+
+// A-1269 (the same-brief eval): the pill and the hero metric, two of the places where Struq's pages lost. Each test
+// names the page it answers.
+test('a round menu or icon button fails as a pill without a px- class, and a round avatar does not (A-1269, struq/bakery-1)', () => {
+  const cases = {
+    'components/Menu.tsx': 'export const M = () => <button className="h-11 w-11 rounded-full border">Menu</button>;\n',
+    'components/Icon.tsx': 'export const I = () => <a href="#top" className="size-11 rounded-[999px] border">Top</a>;\n',
+    'app/menu.css': '.menu-btn { height: 44px; border: 1px solid; border-radius: 999px; }\n',
+    'app/icon.css': '.icon-btn { width: 44px; height: 44px; border-radius: 50%; }\n',
+    'components/Inline.tsx': 'export const B = () => <button style={{ borderRadius: 9999 }}>Menu</button>;\n',
+  };
+  for (const [rel, text] of Object.entries(cases)) assert.ok(fails(run(fixture({ extra: { [rel]: text } })), 'Pills'), rel);
+  const avatar = 'export const A = () => <img src="/images/a.jpg" alt="" className="h-11 w-11 rounded-full" />;\n';
+  assert.ok(!fails(run(fixture({ extra: { 'components/Avatar.tsx': avatar } })), 'Pills'));
+  assert.ok(!fails(run(fixture({ extra: { 'app/menu.css': '.menu-btn { height: 44px; border-radius: 2px; }\n' } })), 'Pills'));
+});
+
+test('a hero whose largest text is a number or a stat fails as the hero metric (A-1269, struq/devtool-1)', () => {
+  assert.ok(!fails(run(fixture()), 'Hero metric'));
+  const block = PAGE_OK.replace('lines={["Vis en groente,", "van het seizoen."]}', 'lines={["4.2x", "faster builds"]}');
+  assert.ok(fails(run(fixture({ page: block })), 'Hero metric'));
+  const own = 'export default function Page() {\n  return (\n    <section className="scene-inverse">\n      <p className="text-[14vw] leading-none">98%</p>\n      <h1 className="text-h2">of builds finish under a minute.</h1>\n    </section>\n  );\n}\n';
+  assert.ok(fails(run(fixture({ page: own })), 'Hero metric'));
+  const words = own.replace('<p className="text-[14vw] leading-none">98%</p>', '<p className="text-small">Since 2019</p>');
+  assert.ok(!fails(run(fixture({ page: words })), 'Hero metric'));
+});
+
+// Tess's break pass on PR #37 (A-1326): a prettier-style tag, an arrow before the class, role="button" before the
+// class and a multi-line CSS rule are pills too; a round blob that is no control is not; a stat in a later section is
+// not the hero.
+test('the pill check reads tags and CSS rules across lines, and leaves round shapes that are no control (A-1269, struq/bakery-1)', () => {
+  const cases = {
+    'components/M.tsx': 'export const M = () => (\n  <button\n    type="button"\n    className="size-11 rounded-full border"\n  >\n    Menu\n  </button>\n);\n',
+    'components/Go.tsx': 'export const G = ({ go }) => <button onClick={() => go()} className="size-11 rounded-full">Go</button>;\n',
+    'components/Role.tsx': 'export const R = () => <div role="button" className="size-11 rounded-full">Menu</div>;\n',
+    'app/menu.css': '.menu-btn {\n  width: 44px;\n  border-radius: 50%;\n}\n',
+  };
+  for (const [rel, text] of Object.entries(cases)) assert.ok(fails(run(fixture({ extra: { [rel]: text } })), 'Pills'), rel);
+  const shapes = {
+    'app/blob.css': '.blob {\n  border-radius: 999px;\n}\n',
+    'components/Blob.tsx': 'export const B = () => <div className="rounded-[120px] overflow-hidden" />;\n',
+  };
+  for (const [rel, text] of Object.entries(shapes)) assert.ok(!fails(run(fixture({ extra: { [rel]: text } })), 'Pills'), rel);
+});
+
+test('a stat in a later section is not read as the hero metric (A-1269, struq/devtool-1)', () => {
+  const page = 'export default function Page() {\n  return (\n    <main>\n      <div className="hero">\n        <h1 className="text-display">Builds that finish before the coffee.</h1>\n      </div>\n      <section>\n        <p className="text-6xl">98%</p>\n      </section>\n    </main>\n  );\n}\n';
+  assert.ok(!fails(run(fixture({ page })), 'Hero metric'));
+});

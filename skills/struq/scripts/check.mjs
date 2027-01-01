@@ -529,7 +529,37 @@ function namedInBrief(name) {
   tell("Tinted translucent fills and glass", /backdrop-blur|backdrop-filter|\bbg-(accent|white|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|surface-\d)(-\d+)?\/\d+/,
     "an opaque surface step. A flat black scrim over a photo is the only translucent fill.");
   tell("Status badges", /\bbg-(green|red|blue|yellow|emerald|amber|lime|sky)-(50|100|200)\b/, "no pastel status chips; say it in the copy.");
-  tell("Pills", /rounded-full[^"'`]*\bpx-|\bpx-[^"'`]*rounded-full/, "buttons and labels take the site radius (0 to 4px), never a pill.");
+  // A pill is any fully round control: rounded-full with padding, or a button-like element (a button, a link, or
+  // role="button") or a button-like CSS rule (button, btn, cta, menu, toggle) that is fully round: rounded-full,
+  // rounded-[NNNpx], a radius of 100px or more (999px, 9999px), borderRadius 100 or more, or 50% or 100%. A square
+  // menu or icon button (w-11 h-11 rounded-full) is a pill too. Tags and rules are read across lines, so a
+  // prettier-style tag or a multi-line CSS rule is caught; a round avatar, dot or blob that is no control is not.
+  {
+    const found = hits(/rounded-full[^"'`]*\bpx-|\bpx-[^"'`]*rounded-full/, { scope: own });
+    const ROUND = /\brounded-full\b|\brounded-\[\d{3,}px\]|border-radius:\s*(?:\d{3,}px|(?:50|100)%)|borderRadius:\s*(?:["'`]?\d{3,}(?:px)?\b|["'`](?:50|100)%)/i;
+    const BUTTON_RULE = /button|btn|\bcta|menu|toggle/i;
+    // Comments out, newlines kept, so a commented example is no hit and line numbers stay true.
+    const blank = (t) => t.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " ")).replace(/^[ \t]*\/\/.*$/gm, "");
+    const TAG = /<([A-Za-z][\w.]*)\b((?:[^<>{}"'`]|"[^"]*"|'[^']*'|`[^`]*`|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*)\/?>/g;
+    for (const f of own) {
+      const text = blank(f.text);
+      const at = (i, snippet) => `${lineOf(f, i)}  ${snippet.replace(/\s+/g, " ").trim().slice(0, 120)}`;
+      if (f.rel.endsWith(".css")) {
+        for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+          const lead = m[0].length - m[0].trimStart().length;
+          if (BUTTON_RULE.test(m[1]) && ROUND.test(m[2])) found.push(at(m.index + lead, m[0]));
+        }
+        continue;
+      }
+      for (const m of text.matchAll(TAG)) {
+        const buttonLike = /^(?:button|a|Link)$/.test(m[1]) || /\brole=\{?\s*["'`]button["'`]/.test(m[2]);
+        if (buttonLike && ROUND.test(m[2])) found.push(at(m.index, m[0]));
+      }
+    }
+    const where = [...new Set(found)];
+    if (where.length) add(G, "FAIL", "Pills: buttons and labels take the site radius (0 to 4px), never a pill, the menu and icon buttons too.", where);
+    else add(G, "PASS", "No pills");
+  }
   tell("Live dots", /animate-(ping|pulse)/, "no pulsing dot, above all not in a pill.");
   tell("Blue and purple utilities", /\b(text|bg|border|fill|stroke|ring|outline|decoration|shadow|accent)-(blue|indigo|violet|purple|fuchsia|sky)-\d/,
     "the palette tokens carry every colour; blue and purple only when the brand is that, declared in STRUQ.md.");
@@ -843,6 +873,35 @@ const usesKind = (kind) => [...usedBlocks].some((b) => b.startsWith(`${kind}/`))
       if (!vw.length || Math.max(...vw) < 10) add(G, "WARN", "Hand-built hero line under 10vw: display type at poster scale (12 to 20vw) is the default; a quieter line is fine when the scene beside it is the signature.", [heroFile.rel]);
       else add(G, "PASS", "The hand-built hero line runs at poster size");
     }
+  }
+  // The hero-metric template (references/tells.md, Judged by eye): the largest text of the first screen is a number or a
+  // stat (98%, 4.2x, $0, 10k+). Hero blocks: a numeric line or title prop. A hand-built hero: a numeric element at
+  // display size (text-display, font-display, text-[6vw] and up, text-[3.5rem] and up, text-[56px] and up, text-5xl
+  // and up) or a numeric h1, in the section around the h1. The A-1269 grader reads the same figure (big_number_hero).
+  {
+    const NUMERIC = (t) => /^[\s\d$€£R%+.,:kKmMbBx×]+$/.test(t) && /\d/.test(t);
+    const bigClass = (attrs) => /\b(?:text-display|font-display|text-[5-9]xl)\b/.test(attrs) || [...attrs.matchAll(/text-\[(\d+(?:\.\d+)?)(vw|rem|px)\]/g)].some((m) => Number(m[1]) >= { vw: 6, rem: 3.5, px: 56 }[m[2]]);
+    const metric = [];
+    for (const f of own.filter((x) => !x.rel.endsWith(".css"))) {
+      for (const m of f.text.matchAll(/<(Hero[A-Z]\w*)\b[^>]*?\/?>/gs)) {
+        const props = [...m[0].matchAll(/\b(?:lines|title|headline|heading)=\{?\[?([^}\]]*)/g)].map((p) => p[1]).join(",");
+        const strings = [...props.matchAll(/(["'`])((?:(?!\1).)*)\1/g)].map((q) => q[2]);
+        if (strings.some(NUMERIC)) metric.push(`${lineOf(f, m.index)}  ${m[0].replace(/\s+/g, " ").slice(0, 100)}`);
+      }
+      const at = f.text.search(/<h1\b/);
+      if (at < 0) continue;
+      // The hero is the section around the h1: it starts after the last section that opens or closes before the h1,
+      // and stops at the first section that closes or opens after it, so a stat in a later section is not the hero.
+      const from = Math.max(0, f.text.lastIndexOf("<section", at), f.text.lastIndexOf("</section>", at));
+      const ends = [f.text.indexOf("</section>", at), f.text.indexOf("<section", at)].filter((i) => i >= 0);
+      const end = ends.length ? Math.min(...ends) : -1;
+      const slice = f.text.slice(from, end < 0 ? undefined : end);
+      for (const m of slice.matchAll(/<([A-Za-z][\w.]*)\b([^>]*)>\s*([^<{}]+?)\s*<\/\1>/g)) {
+        if (NUMERIC(m[3]) && (m[1] === "h1" || bigClass(m[2]))) metric.push(`${lineOf(f, from + m.index)}  ${m[0].replace(/\s+/g, " ").slice(0, 100)}`);
+      }
+    }
+    if (metric.length) add(G, "FAIL", "Hero metric: the largest text of the first screen is a number or a stat, the hero-metric template (references/tells.md). Lead with the idea in words; a real figure from the brief goes inside a sentence.", metric);
+    else add(G, "PASS", "The hero leads with words, not a number");
   }
   // A brief with no name gets a header with no wordmark (the stand-in rule), so an own <header> passes on its own.
   if (usesKind("headers") || own.some((f) => /data-wordmark/.test(f.text))) add(G, "PASS", "A header with the wordmark");
