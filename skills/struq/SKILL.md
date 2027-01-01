@@ -45,7 +45,8 @@ Work in this order:
    transition and one menu curtain in the same motion language and eases. On a one-page site the transition is the
    handover between scenes. The test: would a juror stop scrolling on frame one; is the signature full-bleed and
    moving within the first second; are the preloader, the transition and the menu curtain one motion language? A
-   calm editorial page of small serif lines on a pale ground is what every agent makes; it is the reflex to beat.
+   calm editorial page of small serif lines is what every agent makes, on a cream ground or a near-black one; it is
+   the reflex to beat.
 3. **The system**: type, palette, motion language, easing curves and grid, each chosen because of the idea.
 4. **The build**: Struq's blocks first, because they are hardened and already at this level. **3D is a choice, never
    a default.** Use it only when the subject is an object that real-time light makes more beautiful (glass, metal,
@@ -164,7 +165,11 @@ files, merge from `recipes/app/`).
 
 **2 Treatment, then stop once.** Think like a studio pitching this client for a Site of the Day. First run
 `node <skill-dir>/scripts/canon.mjs draw`: it deals this site a hand, two languages, two type pairings, two
-palettes (one light, one dark) and three lenses, so no two sites start from the same place. The hand is a spark, not
+palettes (one light, one dark) and three lenses, so no two sites start from the same place.
+Neither palette is the default: the ground follows this client's world, and the Ground line says why. Dark needs a
+reason the brief gives (the night, a screen, a stage). `canon.mjs draw` marks a cream ground; on a food, drink,
+hospitality or craft brief cream is the reflex, so there take a light palette it does not mark, or the client's own
+colour marked `(brand)`. The hand is a spark, not
 a fence: start from it, and cast outside it when the idea earns it, with the reason under `Overrides:`. Write three
 ideas, one from each lens (each a point of view on this client, not a description), take the one a rival studio would
 least expect that still fits this client, and note the other two as Passed over. Then name the Signature: the one
@@ -194,6 +199,7 @@ Language: <weight | cut | curtain> (<the tempo the idea needs>; not <each of the
 Motif: <line | frame | aperture | cut | word | field>: <what it is in this client's world and how it changes down the page>
 Lexicon: <three to five working words of the trade; every label and caption uses them>
 Palette: <id> (<mood>)
+Ground: <light | dark> because <what in this client's world sits on this ground>
 Type: <pairing id>: <display> + <body> (not <the pairing you passed over>, because <why>)
 Images: pack <slug> (or the client's photos, then pack <slug>)
 Centerpiece: <block>: <why this is this site's one moment>

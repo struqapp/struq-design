@@ -61,7 +61,9 @@ layout and stylesheet stay; merge the setup lines from `struq_block` into them.
 
 **2 Treatment and the one stop.** Call `struq_direction` with the brief in the user's words; never invent a palette or
 pairing while the canon has one that fits. Palette by the brief's mood, then its sector; a cool palette (blue, purple,
-teal) only for a brand that is that colour, declared as `Cool hue: declared because <brand colour>`. The brand's own
+teal) only for a brand that is that colour, declared as `Cool hue: declared because <brand colour>`. The ground follows this client's world, never a house look:
+dark only for a reason the brief gives (the night, a screen, a stage), and on a food, drink, hospitality or craft
+brief no cream ground. The brand's own
 colours and faces beat the canon: write them into the same token names. Pairing by temperament: Fraunces
 (serif-editorial) warm and premium, Newsreader literate, Sora calm and architectural, Urbanist soft and current, Bodoni
 Moda for fashion, Big Shoulders (condensed-poster) for a campaign at poster scale, Unbounded for a wide agency voice;
@@ -77,6 +79,7 @@ Language: <weight | cut | curtain>
 Motif: <line | frame | aperture | cut | word | field>: <what it is in this client's world and how it changes down the page>
 Lexicon: <three to five words or numbers from the client's own world; every label, counter and caption uses these, never film or studio jargon the client does not own>
 Palette: <id> (<mood>)
+Ground: <light | dark> because <what in this client's world sits on this ground>
 Type: <pairing id>: <display> + <body>
 Images: pack <id> (or the client's photos, then pack <id>)
 Centerpiece: <block>: <why this is this site's one moment>
