@@ -746,3 +746,29 @@ test('FINISH warns when the site never imports @struq/icons', () => {
   assert.ok(warns(finish({ 'components/Menu.tsx': null }), 'No @struq/icons import'));
   assert.ok(!warns(finish({ 'components/Menu.tsx': 'import "@struq/icons/icons.css";\n' }), 'No @struq/icons import'));
 });
+
+// A-1269 (the same-brief eval): the pill and the hero metric, two of the places where Struq's pages lost. Each test
+// names the page it answers.
+test('a round menu or icon button fails as a pill without a px- class, and a round avatar does not (A-1269, struq/bakery-1)', () => {
+  const cases = {
+    'components/Menu.tsx': 'export const M = () => <button className="h-11 w-11 rounded-full border">Menu</button>;\n',
+    'components/Icon.tsx': 'export const I = () => <a href="#top" className="size-11 rounded-[999px] border">Top</a>;\n',
+    'app/menu.css': '.menu-btn { height: 44px; border: 1px solid; border-radius: 999px; }\n',
+    'app/icon.css': '.icon-btn { width: 44px; height: 44px; border-radius: 50%; }\n',
+    'components/Inline.tsx': 'export const B = () => <button style={{ borderRadius: 9999 }}>Menu</button>;\n',
+  };
+  for (const [rel, text] of Object.entries(cases)) assert.ok(fails(run(fixture({ extra: { [rel]: text } })), 'Pills'), rel);
+  const avatar = 'export const A = () => <img src="/images/a.jpg" alt="" className="h-11 w-11 rounded-full" />;\n';
+  assert.ok(!fails(run(fixture({ extra: { 'components/Avatar.tsx': avatar } })), 'Pills'));
+  assert.ok(!fails(run(fixture({ extra: { 'app/menu.css': '.menu-btn { height: 44px; border-radius: 2px; }\n' } })), 'Pills'));
+});
+
+test('a hero whose largest text is a number or a stat fails as the hero metric (A-1269, struq/devtool-1)', () => {
+  assert.ok(!fails(run(fixture()), 'Hero metric'));
+  const block = PAGE_OK.replace('lines={["Vis en groente,", "van het seizoen."]}', 'lines={["4.2x", "faster builds"]}');
+  assert.ok(fails(run(fixture({ page: block })), 'Hero metric'));
+  const own = 'export default function Page() {\n  return (\n    <section className="scene-inverse">\n      <p className="text-[14vw] leading-none">98%</p>\n      <h1 className="text-h2">of builds finish under a minute.</h1>\n    </section>\n  );\n}\n';
+  assert.ok(fails(run(fixture({ page: own })), 'Hero metric'));
+  const words = own.replace('<p className="text-[14vw] leading-none">98%</p>', '<p className="text-small">Since 2019</p>');
+  assert.ok(!fails(run(fixture({ page: words })), 'Hero metric'));
+});
