@@ -45,7 +45,8 @@ Work in this order:
    transition and one menu curtain in the same motion language and eases. On a one-page site the transition is the
    handover between scenes. The test: would a juror stop scrolling on frame one; is the signature full-bleed and
    moving within the first second; are the preloader, the transition and the menu curtain one motion language? A
-   calm editorial page of small serif lines on a pale ground is what every agent makes; it is the reflex to beat.
+   calm editorial page of small serif lines is what every agent makes, on a cream ground or a near-black one; it is
+   the reflex to beat.
 3. **The system**: type, palette, motion language, easing curves and grid, each chosen because of the idea.
 4. **The build**: Struq's blocks first, because they are hardened and already at this level. **3D is a choice, never
    a default.** Use it only when the subject is an object that real-time light makes more beautiful (glass, metal,
@@ -107,7 +108,8 @@ For a dashboard or product UI keep the tokens, faces and tells; drop the preload
    a selling site with no way to buy, and a trade word as the name.
 3. **Never the tells** ([references/tells.md](references/tells.md)): no eyebrows, pills, CSS gradients or gradient
    text, glow shadows behind cards or words, mono on marketing, Inter or the other generator faces, default purple or
-   blue, numbered steps, icon grids, stat banners, generic CTAs, em or en dashes. Light inside a WebGL scene (bloom,
+   blue, numbered steps, icon grids, stat banners, generic CTAs, em or en dashes. In a product mock on a devtool brief,
+   mono is for literal code only (a command, a code line), never for labels, data names or UI chrome. Light inside a WebGL scene (bloom,
    fresnel, iridescence, an emissive filament, a falloff in a shader) is not a tell: it is how the studios light a
    scene.
 4. **Copy in the client's market language**, which may differ from the brief's (a plumber in Utrecht reads Dutch).
@@ -228,9 +230,11 @@ Centerpiece may come from anywhere in the catalogue: choose the pair that could 
 
 Defaults the plan check warns on (override with a reason under `Overrides:`): exactly one centerpiece and nothing pinned after it; never two loud scenes side by
 side; at least four in ten scenes quiet; pins together about 4.5 screens; every frame from the language; at most two
-full-bleed photo reveals, one marquee, one custom cursor, one accent device (an italic word, a weight shift, a
-coloured word, a jump in scale, or none); the opening plus at most two type moments at poster scale; no eyebrows, mono, uppercase
-labels or numbered steps.
+full-bleed photo reveals, one marquee, one custom cursor, one accent device (a shift of scale or weight between
+whole lines, or none: no part of a headline is set apart by an italic word, a coloured word or another font); the
+opening plus at most two type moments at poster scale; no eyebrows, mono, uppercase labels or numbered steps (in a
+product mock on a devtool brief, mono is for literal code only, a command or a code line, never for labels, data names
+or UI chrome).
 
 ## What makes it feel high end
 
