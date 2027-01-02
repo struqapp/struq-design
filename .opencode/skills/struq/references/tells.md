@@ -13,7 +13,8 @@ connected); the rest are judged by eye. The fix is beside each.
 - **Accent word:** one word or phrase of a headline set apart by an italic, a colour or another font ("Bread baked
   *slowly*", a last word in the accent colour). Fix: set the headline in one face, one colour and one style; if it
   needs a lift, a shift of scale or weight between whole lines.
-- **Mono on marketing:** monospace as a design face. Fix: mono only for literal code. (check)
+- **Mono on marketing:** monospace as a design face. Fix: mono only for literal code. In a product mock on a devtool
+  brief too: a command or a code line, never labels, data names or UI chrome. (check)
 - **The generator faces:** Inter, Roboto, Arial, Helvetica, Open Sans, Poppins, Montserrat, Lato, Geist, Space
   Grotesk, and Playfair, Anton, Oswald, Cormorant or Manrope as a display. Fix: a canon pairing. (check)
 - **Heavy display** outside the poster pairings, `font-bold` on headings, raw sizes (`text-5xl`) and breakpoint size
